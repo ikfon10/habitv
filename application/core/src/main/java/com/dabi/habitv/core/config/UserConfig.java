@@ -1,48 +1,46 @@
 package com.dabi.habitv.core.config;
 
-import java.util.List;
-import java.util.Map;
-
 import com.dabi.habitv.api.plugin.dto.ExportDTO;
 import com.dabi.habitv.api.plugin.dto.ProxyDTO;
 import com.dabi.habitv.api.plugin.dto.ProxyDTO.ProtocolEnum;
+import java.util.List;
+import java.util.Map;
 
 public interface UserConfig {
 
-	String getPluginDir();
+    String getPluginDir();
 
-	Map<String, Integer> getTaskDefinition();
+    Map<String, Integer> getTaskDefinition();
 
-	Integer getFileNameCutSize();
+    Integer getFileNameCutSize();
 
-	Map<String, Map<ProtocolEnum, ProxyDTO>> getProxy();
+    Map<String, Map<ProtocolEnum, ProxyDTO>> getProxy();
 
-	String getCmdProcessor();
+    String getCmdProcessor();
 
-	Map<String, String> getDownloader();
+    Map<String, String> getDownloader();
 
-	String getIndexDir();
+    String getIndexDir();
 
-	String getDownloadOuput();
+    String getDownloadOuput();
 
-	List<ExportDTO> getExporter();
+    List<ExportDTO> getExporter();
 
-	Integer getMaxAttempts();
+    Integer getMaxAttempts();
 
-	Integer getDemonCheckTime();
+    Integer getDemonCheckTime();
 
-	boolean updateOnStartup();
+    boolean updateOnStartup();
 
-	boolean autoriseSnapshot();
+    boolean autoriseSnapshot();
 
-	String getBinDir();
+    String getBinDir();
 
-	void setMaxAttempts(int parseInt);
+    void setMaxAttempts(int parseInt);
 
-	void setUpdateOnStartup(boolean updateOnStartup);
+    void setUpdateOnStartup(boolean updateOnStartup);
 
-	void setDownloadOuput(String downloadOuput);
+    void setDownloadOuput(String downloadOuput);
 
-	void setDemonCheckTime(int demonCheckTime);
-
+    void setDemonCheckTime(int demonCheckTime);
 }

@@ -1,13 +1,5 @@
 package com.dabi.habitv.tray.controller;
 
-import javafx.application.Platform;
-import javafx.concurrent.Task;
-import javafx.stage.Stage;
-import javafx.stage.StageStyle;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent.UpdatablePluginStateEnum;
 import com.dabi.habitv.core.config.UserConfig;
@@ -23,184 +15,183 @@ import com.dabi.habitv.tray.Popin;
 import com.dabi.habitv.tray.model.HabitTvViewManager;
 import com.dabi.habitv.tray.subscriber.CoreSubscriber;
 import com.dabi.habitv.tray.subscriber.UpdateSubscriber;
+import javafx.application.Platform;
+import javafx.concurrent.Task;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class UpdateController {
 
-	private HabiTvSplashScreen taskBasedSplash;
+    private HabiTvSplashScreen taskBasedSplash;
 
-	private Stage mainStage;
+    private Stage mainStage;
 
-	private HabitvViewMain habitvViewMain;
-	
-	private static final Logger LOG = LoggerFactory.getLogger(UpdateController.class);
+    private HabitvViewMain habitvViewMain;
 
-	public UpdateController(HabiTvSplashScreen taskBasedSplash) {
-		this.taskBasedSplash = taskBasedSplash;
-		this.mainStage = new Stage(StageStyle.DECORATED);
-	}
+    private static final Logger LOG = LoggerFactory.getLogger(UpdateController.class);
 
-	public void run(final Stage initStage) {
-		mainStage.setIconified(true);
-		RunHabitvTask runTask = new RunHabitvTask(mainStage);
-		taskBasedSplash.showSplash(initStage, runTask, new InitHandler() {
+    public UpdateController(HabiTvSplashScreen taskBasedSplash) {
+        this.taskBasedSplash = taskBasedSplash;
+        this.mainStage = new Stage(StageStyle.DECORATED);
+    }
 
-			@Override
-			public void onInitDone() {
-				mainStage.setIconified(false);
-			}
-		});
-		new Thread(runTask).start();
-	}
+    public void run(final Stage initStage) {
+        mainStage.setIconified(true);
+        RunHabitvTask runTask = new RunHabitvTask(mainStage);
+        taskBasedSplash.showSplash(initStage, runTask, new InitHandler() {
 
-	class RunHabitvTask extends Task<Void> implements UpdateSubscriber,
-			CoreSubscriber {
+            @Override
+            public void onInitDone() {
+                mainStage.setIconified(false);
+            }
+        });
+        new Thread(runTask).start();
+    }
 
-		private Stage stage;
-		private int updateSize;
-		private int updateCount;
+    class RunHabitvTask extends Task<Void> implements UpdateSubscriber, CoreSubscriber {
 
-		public RunHabitvTask(Stage stage) {
-			this.stage = stage;
-		}
+        private Stage stage;
+        private int updateSize;
+        private int updateCount;
 
-		@Override
-		protected Void call() throws Exception {
-			try {
-				UserConfig userConfig = XMLUserConfig.initConfig();
-				final HabitTvViewManager model = new HabitTvViewManager(
-						userConfig);
-				if (userConfig.updateOnStartup()) {
-					model.attach((UpdateSubscriber) this);
-					model.update();
-				}
-				habitvViewMain = new HabitvViewMain(model);
-				model.attach((CoreSubscriber) this);
-				model.buildGrabConfigIfNeeded();
+        public RunHabitvTask(Stage stage) {
+            this.stage = stage;
+        }
 
-				initHabiTv();
+        @Override
+        protected Void call() throws Exception {
+            try {
+                UserConfig userConfig = XMLUserConfig.initConfig();
+                final HabitTvViewManager model = new HabitTvViewManager(userConfig);
+                if (userConfig.updateOnStartup()) {
+                    model.attach((UpdateSubscriber) this);
+                    model.update();
+                }
+                habitvViewMain = new HabitvViewMain(model);
+                model.attach((CoreSubscriber) this);
+                model.buildGrabConfigIfNeeded();
 
-				return null;
-			} catch (Exception e) {
-				e.printStackTrace();
-				LOG.error("", e);
-				System.exit(1);
-				throw e;
-			}
-		}
+                initHabiTv();
 
-		private void initHabiTv() {
+                return null;
+            } catch (Exception e) {
+                e.printStackTrace();
+                LOG.error("", e);
+                System.exit(1);
+                throw e;
+            }
+        }
 
-			Platform.runLater(new Runnable() {
+        private void initHabiTv() {
 
-				@Override
-				public void run() {
-					try {
-						habitvViewMain.run(stage);
-					} catch (Throwable e) {
-						LOG.error("", e);
-						Popin.fatalError();
-					}
-				}
+            Platform.runLater(new Runnable() {
 
-			});
-		}
+                @Override
+                public void run() {
+                    try {
+                        habitvViewMain.run(stage);
+                    } catch (Throwable e) {
+                        LOG.error("", e);
+                        Popin.fatalError();
+                    }
+                }
+            });
+        }
 
-		@Override
-		public void update(UpdatablePluginEvent event) {
-			UpdatablePluginStateEnum state = event.getState();
-			switch (state) {
-			case STARTING_ALL:
-				updateSize = Integer.parseInt(event.getInfo());
-				updateCount = 0;
-				updateProgress(updateCount, updateSize);
-				updateMessage("Les plugins se mettent à jour...");
-				break;
-			case CHECKING:
-				break;
-			case DOWNLOADING:
-				updateMessage("Le plugin " + event.getPlugin()
-						+ " set met à jour en version " + event.getVersion()
-						+ "...");
-				break;
-			case ERROR:
-				break;
-			case DONE:
-				updateCount++;
-				updateProgress(updateCount, updateSize);
-				break;
-			case ALL_DONE:
-				updateMessage("Intialisation de l'application...");
-				break;
-			default:
-				break;
-			}
-		}
+        @Override
+        public void update(UpdatablePluginEvent event) {
+            UpdatablePluginStateEnum state = event.getState();
+            switch (state) {
+                case STARTING_ALL:
+                    updateSize = Integer.parseInt(event.getInfo());
+                    updateCount = 0;
+                    updateProgress(updateCount, updateSize);
+                    updateMessage("Les plugins se mettent à jour...");
+                    break;
+                case CHECKING:
+                    break;
+                case DOWNLOADING:
+                    updateMessage("Le plugin " + event.getPlugin()
+                            + " set met à jour en version " + event.getVersion()
+                            + "...");
+                    break;
+                case ERROR:
+                    break;
+                case DONE:
+                    updateCount++;
+                    updateProgress(updateCount, updateSize);
+                    break;
+                case ALL_DONE:
+                    updateMessage("Intialisation de l'application...");
+                    break;
+                default:
+                    break;
+            }
+        }
 
-		@Override
-		public void update(UpdatePluginEvent event) {
-			switch (event.getState()) {
-			case STARTING_ALL:
-				updateSize = Integer.parseInt(event.getInfo());
-				updateCount = 0;
-				updateProgress(updateCount, updateSize);
-				updateMessage("Mise à jour des plugins...");
-				break;
-			case CHECKING:
-				break;
-			case DOWNLOADING:
-				updateMessage("Mise à jour du plugin " + event.getPlugin()
-						+ " en version " + event.getVersion() + "...");
-				break;
-			case ERROR:
-				break;
-			case DONE:
-				updateCount++;
-				updateProgress(updateCount, updateSize);
-				// updateMessage(Messages.getString(
-				// "HabiTvTrayView.majpluginfini", event.getPlugin(),
-				// event.getVersion()));
-				break;
-			case ALL_DONE:
-				break;
-			default:
-				break;
-			}
-		}
+        @Override
+        public void update(UpdatePluginEvent event) {
+            switch (event.getState()) {
+                case STARTING_ALL:
+                    updateSize = Integer.parseInt(event.getInfo());
+                    updateCount = 0;
+                    updateProgress(updateCount, updateSize);
+                    updateMessage("Mise à jour des plugins...");
+                    break;
+                case CHECKING:
+                    break;
+                case DOWNLOADING:
+                    updateMessage(
+                            "Mise à jour du plugin " + event.getPlugin() + " en version " + event.getVersion() + "...");
+                    break;
+                case ERROR:
+                    break;
+                case DONE:
+                    updateCount++;
+                    updateProgress(updateCount, updateSize);
+                    // updateMessage(Messages.getString(
+                    // "HabiTvTrayView.majpluginfini", event.getPlugin(),
+                    // event.getVersion()));
+                    break;
+                case ALL_DONE:
+                    break;
+                default:
+                    break;
+            }
+        }
 
-		@Override
-		public void update(SearchEvent event) {
-		}
+        @Override
+        public void update(SearchEvent event) {}
 
-		@Override
-		public void update(RetrieveEvent event) {
-		}
+        @Override
+        public void update(RetrieveEvent event) {}
 
-		@Override
-		public void update(SearchCategoryEvent event) {
-			switch (event.getState()) {
-			case STARTING:
-				updateSize = Integer.parseInt(event.getInfo());
-				updateCount = 0;
-				updateProgress(updateCount, updateSize);
-				updateMessage("Chargement des catégories...");
-				break;
-			case BUILDING_CATEGORIES:
-				break;
-			case CATEGORIES_BUILT:
-				updateCount++;
-				updateProgress(updateCount, updateSize);
-				updateMessage("Catégories du plugin " + event.getPlugin()
-						+ " chargées");
-				break;
-			case ERROR:
-				break;
-			case ALL_DONE:
-				updateMessage("Sauvegarde du fichier grabconfig contenant les catégories");
-				break;
-			default:
-				break;
-			}
-		}
-	}
-
+        @Override
+        public void update(SearchCategoryEvent event) {
+            switch (event.getState()) {
+                case STARTING:
+                    updateSize = Integer.parseInt(event.getInfo());
+                    updateCount = 0;
+                    updateProgress(updateCount, updateSize);
+                    updateMessage("Chargement des catégories...");
+                    break;
+                case BUILDING_CATEGORIES:
+                    break;
+                case CATEGORIES_BUILT:
+                    updateCount++;
+                    updateProgress(updateCount, updateSize);
+                    updateMessage("Catégories du plugin " + event.getPlugin() + " chargées");
+                    break;
+                case ERROR:
+                    break;
+                case ALL_DONE:
+                    updateMessage("Sauvegarde du fichier grabconfig contenant les catégories");
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
 }

@@ -5,8 +5,7 @@ import com.dabi.habitv.core.event.UpdatePluginEvent;
 
 public interface UpdateSubscriber {
 
-	void update(UpdatePluginEvent event);
+    void update(UpdatePluginEvent event);
 
-	void update(UpdatablePluginEvent event);
-
+    void update(UpdatablePluginEvent event);
 }

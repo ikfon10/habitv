@@ -12,82 +12,80 @@ import javafx.stage.WindowEvent;
 
 public class PopinController {
 
-	@FXML
-	private Label messageLabel;
+    @FXML
+    private Label messageLabel;
 
-	@FXML
-	private Pane contentPane;
+    @FXML
+    private Pane contentPane;
 
-	@FXML
-	private Label detailsLabel;
+    @FXML
+    private Label detailsLabel;
 
-	@FXML
-	private Button cancelButton;
+    @FXML
+    private Button cancelButton;
 
-	@FXML
-	private Button okButton;
+    @FXML
+    private Button okButton;
 
-	public PopinController() {
-	}
+    public PopinController() {}
 
-	public interface ButtonHandler {
-		void onAction();
-	}
+    public interface ButtonHandler {
+        void onAction();
+    }
 
-	private ButtonHandler okButtonHandler;
+    private ButtonHandler okButtonHandler;
 
-	private ButtonHandler cancelButtonHandler;
+    private ButtonHandler cancelButtonHandler;
 
-	public void init(final Stage primaryStage) {
-		primaryStage.setOnCloseRequest(new EventHandler<WindowEvent>() {
+    public void init(final Stage primaryStage) {
+        primaryStage.setOnCloseRequest(new EventHandler<WindowEvent>() {
 
-			@Override
-			public void handle(WindowEvent event) {
-				if (cancelButtonHandler != null) {
-					cancelButtonHandler.onAction();
-				}
-			}
-		});
-		cancelButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(WindowEvent event) {
+                if (cancelButtonHandler != null) {
+                    cancelButtonHandler.onAction();
+                }
+            }
+        });
+        cancelButton.setOnAction(new EventHandler<ActionEvent>() {
 
-			@Override
-			public void handle(ActionEvent event) {
-				primaryStage.close();
-				if (cancelButtonHandler != null) {
-					cancelButtonHandler.onAction();
-				}
-			}
-		});
-		okButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                primaryStage.close();
+                if (cancelButtonHandler != null) {
+                    cancelButtonHandler.onAction();
+                }
+            }
+        });
+        okButton.setOnAction(new EventHandler<ActionEvent>() {
 
-			@Override
-			public void handle(ActionEvent event) {
-				primaryStage.close();
-				if (okButtonHandler != null) {
-					okButtonHandler.onAction();
-				}
-			}
-		});
-	}
+            @Override
+            public void handle(ActionEvent event) {
+                primaryStage.close();
+                if (okButtonHandler != null) {
+                    okButtonHandler.onAction();
+                }
+            }
+        });
+    }
 
-	public void show(String title, String message) {
-		this.messageLabel.setText(title);
-		this.detailsLabel.setText(message);
-		cancelButton.setVisible(false);
-	}
+    public void show(String title, String message) {
+        this.messageLabel.setText(title);
+        this.detailsLabel.setText(message);
+        cancelButton.setVisible(false);
+    }
 
-	public void show(String title, Node node) {
-		this.messageLabel.setText(title);
-		contentPane.getChildren().clear();
-		contentPane.getChildren().add(node);
-	}
+    public void show(String title, Node node) {
+        this.messageLabel.setText(title);
+        contentPane.getChildren().clear();
+        contentPane.getChildren().add(node);
+    }
 
-	public void setOkButtonHandler(ButtonHandler okButtonHandler) {
-		this.okButtonHandler = okButtonHandler;
-	}
+    public void setOkButtonHandler(ButtonHandler okButtonHandler) {
+        this.okButtonHandler = okButtonHandler;
+    }
 
-	public void setCancelButtonHandler(ButtonHandler cancelButtonHandler) {
-		this.cancelButtonHandler = cancelButtonHandler;
-	}
-
+    public void setCancelButtonHandler(ButtonHandler cancelButtonHandler) {
+        this.cancelButtonHandler = cancelButtonHandler;
+    }
 }

@@ -1,7 +1,7 @@
 package com.dabi.habitv.core.task;
 
 public interface TaskMgrListener {
-	void onAllTreatmentDone();
+    void onAllTreatmentDone();
 
-	void onFailed(Throwable t);
+    void onFailed(Throwable t);
 }

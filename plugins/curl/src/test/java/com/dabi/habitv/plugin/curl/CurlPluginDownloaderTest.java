@@ -1,14 +1,12 @@
 package com.dabi.habitv.plugin.curl;
 
+import com.dabi.habitv.plugintester.BasePluginUpdateTester;
 import org.junit.Test;
 
-import com.dabi.habitv.plugintester.BasePluginUpdateTester;
+public class CurlPluginDownloaderTest extends BasePluginUpdateTester {
 
-public class CurlPluginDownloaderTest extends BasePluginUpdateTester{
-
-	@Test
-	public final void testCurl() throws InstantiationException, IllegalAccessException {
-		testUpdatablePlugin(CurlPluginDownloader.class);
-	}
-
+    @Test
+    public final void testCurl() throws InstantiationException, IllegalAccessException {
+        testUpdatablePlugin(CurlPluginDownloader.class);
+    }
 }

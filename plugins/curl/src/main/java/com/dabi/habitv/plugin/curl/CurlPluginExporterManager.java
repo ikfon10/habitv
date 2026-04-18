@@ -7,19 +7,17 @@ import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 
 public class CurlPluginExporterManager implements PluginExporterInterface {
 
-	@Override
-	public String getName() {
-		return CurlConf.NAME;
-	}
+    @Override
+    public String getName() {
+        return CurlConf.NAME;
+    }
 
-	@Override
-	public ProcessHolder export(final String cmdProcessor, final String cmd)
-			throws ExportFailedException {
-		try {
-			return (new CurlCmdExecutor(cmdProcessor, cmd));
-		} catch (final ExecutorFailedException e) {
-			throw new ExportFailedException(e);
-		}
-	}
-
+    @Override
+    public ProcessHolder export(final String cmdProcessor, final String cmd) throws ExportFailedException {
+        try {
+            return (new CurlCmdExecutor(cmdProcessor, cmd));
+        } catch (final ExecutorFailedException e) {
+            throw new ExportFailedException(e);
+        }
+    }
 }

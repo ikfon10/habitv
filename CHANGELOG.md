@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Style
+
+- **Spotless baseline applied** across the reactor (296 files reformatted)
+  with palantir-java-format 2.50 for Java and sortPom for every `pom.xml`
+  (including XML prolog and 2-space indentation). The `quality` workflow
+  now enforces `spotless:check` (no longer `continue-on-error`).
+
 ### Security
 
 - **Phase 2.2 — `CmdExecutor` hardening**: every external command now goes

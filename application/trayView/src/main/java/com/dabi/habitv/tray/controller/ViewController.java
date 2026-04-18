@@ -1,23 +1,5 @@
 package com.dabi.habitv.tray.controller;
 
-import java.awt.Desktop;
-import java.awt.Toolkit;
-import java.awt.datatransfer.StringSelection;
-import java.io.File;
-import java.io.IOException;
-import java.net.URI;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import javafx.application.Platform;
-import javafx.event.EventHandler;
-import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
-
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
@@ -35,328 +17,336 @@ import com.dabi.habitv.tray.Popin;
 import com.dabi.habitv.tray.model.HabitTvViewManager;
 import com.dabi.habitv.tray.subscriber.CoreSubscriber;
 import com.dabi.habitv.utils.DirUtils;
+import java.awt.Desktop;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import javafx.application.Platform;
+import javafx.event.EventHandler;
+import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ViewController implements CoreSubscriber {
 
-	private static final Logger LOG = LoggerFactory.getLogger(ViewController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ViewController.class);
 
-	private final HabitTvViewManager habitvViewManager;
-	private Stage primaryStage;
+    private final HabitTvViewManager habitvViewManager;
+    private Stage primaryStage;
 
-	public ViewController(final HabitTvViewManager habitvViewManager,
-			Stage primaryStage) {
-		this.habitvViewManager = habitvViewManager;
-		this.primaryStage = primaryStage;
-	}
+    public ViewController(final HabitTvViewManager habitvViewManager, Stage primaryStage) {
+        this.habitvViewManager = habitvViewManager;
+        this.primaryStage = primaryStage;
+    }
 
-	public final HabitTvViewManager getManager() {
-		return habitvViewManager;
-	}
+    public final HabitTvViewManager getManager() {
+        return habitvViewManager;
+    }
 
-	public void start() {
-		getManager().startDownloadCheck();
-	}
+    public void start() {
+        getManager().startDownloadCheck();
+    }
 
-	public void startDownloadCheckDemon() {
-		getManager().startDownloadCheckDemon();
-	}
+    public void startDownloadCheckDemon() {
+        getManager().startDownloadCheckDemon();
+    }
 
-	@Override
-	public void update(final SearchEvent event) {
-		switch (event.getState()) {
-		case ALL_RETRIEVE_DONE:
+    @Override
+    public void update(final SearchEvent event) {
+        switch (event.getState()) {
+            case ALL_RETRIEVE_DONE:
+                break;
+            case ALL_SEARCH_DONE:
+                break;
+            case BUILD_INDEX:
+                break;
+            case CHECKING_EPISODES:
+                break;
+            case DONE:
+                break;
+            case ERROR:
+                break;
+            case IDLE:
+                break;
+            default:
+                break;
+        }
+    }
 
-			break;
-		case ALL_SEARCH_DONE:
+    @Override
+    public void update(final RetrieveEvent event) {
+        switch (event.getState()) {
+            case BUILD_INDEX:
+                break;
+            case DOWNLOAD_FAILED:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(
+                                event.getEpisode(),
+                                EpisodeStateEnum.DOWNLOAD_FAILED,
+                                event.getException().getMessage(),
+                                null);
+                break;
+            case DOWNLOADED:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(event.getEpisode(), EpisodeStateEnum.DOWNLOADED, "", null);
+                break;
+            case DOWNLOAD_STARTING:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(
+                                event.getEpisode(), EpisodeStateEnum.DOWNLOAD_STARTING, "", event.getProcessHolder());
+                break;
+            case EXPORT_FAILED:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(
+                                event.getEpisode(), EpisodeStateEnum.EXPORT_FAILED, event.getOperation(), null);
+                break;
+            case EXPORT_STARTING:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(
+                                event.getEpisode(),
+                                EpisodeStateEnum.EXPORT_STARTING,
+                                event.getOperation(),
+                                event.getProcessHolder());
+                break;
+            case FAILED:
+                break;
+            case READY:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(event.getEpisode(), EpisodeStateEnum.READY, "", null);
+                break;
+            case TO_DOWNLOAD:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(event.getEpisode(), EpisodeStateEnum.TO_DOWNLOAD, "", null);
+                break;
+            case TO_EXPORT:
+                break;
+            case STOPPED:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(event.getEpisode(), EpisodeStateEnum.STOPPED, "", null);
+                break;
+            case TO_MANY_FAILED:
+                getManager()
+                        .getProgressionModel()
+                        .updateActionProgress(event.getEpisode(), EpisodeStateEnum.TO_MANY_FAILED, "", null);
+                break;
+            default:
+                break;
+        }
+    }
 
-			break;
-		case BUILD_INDEX:
+    @Override
+    public void update(final SearchCategoryEvent event) {
+        switch (event.getState()) {
+            case BUILDING_CATEGORIES:
+                break;
+            case DONE:
+                break;
+            case ERROR:
+                break;
+            case IDLE:
+                break;
+            default:
+                break;
+        }
+    }
 
-			break;
-		case CHECKING_EPISODES:
+    public void stop() {
+        getManager().forceEnd();
+        ProcessingThreads.killAllProcessing();
+        System.exit(0);
+    }
 
-			break;
-		case DONE:
+    public void clear() {
+        getManager().clear();
+    }
 
-			break;
-		case ERROR:
+    public Map<String, CategoryDTO> loadCategories() {
+        return getManager().loadCategories();
+    }
 
-			break;
-		case IDLE:
+    public void reDoExport() {
+        getManager().reDoExport();
+    }
 
-			break;
-		default:
-			break;
-		}
-	}
+    public boolean hasExportToResume() {
+        return getManager().hasExportToResume();
+    }
 
-	@Override
-	public void update(final RetrieveEvent event) {
-		switch (event.getState()) {
-		case BUILD_INDEX:
+    public void clearExport() {
+        getManager().clearExport();
+    }
 
-			break;
-		case DOWNLOAD_FAILED:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.DOWNLOAD_FAILED,
-					event.getException().getMessage(), null);
-			break;
-		case DOWNLOADED:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.DOWNLOADED, "", null);
-			break;
-		case DOWNLOAD_STARTING:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.DOWNLOAD_STARTING, "",
-					event.getProcessHolder());
-			break;
-		case EXPORT_FAILED:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.EXPORT_FAILED,
-					event.getOperation(), null);
-			break;
-		case EXPORT_STARTING:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.EXPORT_STARTING,
-					event.getOperation(), event.getProcessHolder());
-			break;
-		case FAILED:
+    public void update() {
+        getManager().update();
+    }
 
-			break;
-		case READY:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.READY, "", null);
-			break;
-		case TO_DOWNLOAD:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.TO_DOWNLOAD, "", null);
-			break;
-		case TO_EXPORT:
+    @Override
+    public void update(final UpdatePluginEvent event) {}
 
-			break;
-		case STOPPED:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.STOPPED, "", null);
-			break;
-		case TO_MANY_FAILED:
-			getManager().getProgressionModel().updateActionProgress(
-					event.getEpisode(), EpisodeStateEnum.TO_MANY_FAILED, "",
-					null);
-			break;
-		default:
-			break;
-		}
-	}
+    @Override
+    public void update(UpdatablePluginEvent event) {}
 
-	@Override
-	public void update(final SearchCategoryEvent event) {
-		switch (event.getState()) {
-		case BUILDING_CATEGORIES:
-			break;
-		case DONE:
+    public void openErrorFile() {
+        open(FrameworkConf.ERROR_FILE);
+    }
 
-			break;
-		case ERROR:
+    public void openIndexDir() {
+        final UserConfig config = getManager().getUserConfig();
+        open(config.getIndexDir());
+    }
 
-			break;
-		case IDLE:
+    private static void open(final String toOpen) {
+        try {
+            final String canonicalPath = new File(toOpen).getCanonicalPath();
+            if (!Desktop.isDesktopSupported()) {
+                return;
+            }
+            final Desktop desktop = Desktop.getDesktop();
 
-			break;
-		default:
-			break;
-		}
-	}
+            File file = new File(canonicalPath);
+            if (file.exists()) {
+                if (file.isFile()) {
+                    try {
+                        desktop.open(file);
+                    } catch (Exception e) {
+                        ProcessBuilder pb = new ProcessBuilder("Notepad.exe", canonicalPath);
+                        pb.start();
+                    }
+                } else {
+                    desktop.open(file);
+                }
+            } else {
+                (new Popin()).show("Fichier inexistant", toOpen + " n'existe pas ");
+            }
 
-	public void stop() {
-		getManager().forceEnd();
-		ProcessingThreads.killAllProcessing();
-		System.exit(0);
-	}
+        } catch (final IOException e) {
+            throw new TechnicalException(e);
+        }
+    }
 
-	public void clear() {
-		getManager().clear();
-	}
+    public void openDownloadDir() {
+        final UserConfig config = getManager().getUserConfig();
+        open(config.getDownloadOuput().substring(0, config.getDownloadOuput().indexOf("#"))); // $NON-NLS-1$
+    }
 
-	public Map<String, CategoryDTO> loadCategories() {
-		return getManager().loadCategories();
-	}
+    public void updateGrabconfig(Map<String, CategoryDTO> channels) {
+        try {
+            getManager().updateGrabconfig(channels);
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+        }
+    }
 
-	public void reDoExport() {
-		getManager().reDoExport();
-	}
+    public UserConfig loadUserConfig() {
+        try {
+            return getManager().getUserConfig();
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.fatalError(e.getMessage());
+            return null;
+        }
+    }
 
-	public boolean hasExportToResume() {
-		return getManager().hasExportToResume();
-	}
+    public void saveConfig(UserConfig userConfig) {
+        try {
+            getManager().saveConfig(userConfig);
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+        }
+    }
 
-	public void clearExport() {
-		getManager().clearExport();
-	}
+    public void openMainView(final EventHandler<WindowEvent> eventHandler) {
+        Platform.runLater(new Runnable() {
+            public void run() {
+                primaryStage.show();
+                primaryStage.setOnHiding(eventHandler);
+                primaryStage.setOnCloseRequest(eventHandler);
+                primaryStage.toFront();
+            }
+        });
+    }
 
-	public void update() {
-		getManager().update();
-	}
+    public void setDownloaded(EpisodeDTO episode) {
+        try {
+            getManager().setDownloaded(episode);
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+        }
+    }
 
-	@Override
-	public void update(final UpdatePluginEvent event) {
-	}
+    public void openIndex(CategoryDTO category) {
+        final UserConfig config = getManager().getUserConfig();
+        open(DownloadedDAO.getFileIndex(config.getIndexDir(), category));
+    }
 
-	@Override
-	public void update(UpdatablePluginEvent event) {
+    public void restart(EpisodeDTO episode, boolean exportOnly) {
+        try {
+            getManager().restart(episode, exportOnly);
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+        }
+    }
 
-	}
+    public Collection<EpisodeDTO> findEpisodeByCategory(CategoryDTO category) {
+        try {
+            return getManager().findEpisodeByCategory(category);
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+            return Collections.emptyList();
+        }
+    }
 
-	public void openErrorFile() {
-		open(FrameworkConf.ERROR_FILE);
-	}
+    public void downloadEpisode(EpisodeDTO episode) {
+        try {
+            getManager().restart(episode, false);
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+        }
+    }
 
-	public void openIndexDir() {
-		final UserConfig config = getManager().getUserConfig();
-		open(config.getIndexDir());
-	}
+    public void openLogFile() {
+        open(DirUtils.getLogFile());
+    }
 
-	private static void open(final String toOpen) {
-		try {
-			final String canonicalPath = new File(toOpen).getCanonicalPath();
-			if (!Desktop.isDesktopSupported()) {
-				return;
-			}
-			final Desktop desktop = Desktop.getDesktop();
+    public void copyUrl(EpisodeDTO episode) {
+        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(episode.getId()), null);
+    }
 
-			File file = new File(canonicalPath);
-			if (file.exists()) {
-				if (file.isFile()) {
-					try {
-						desktop.open(file);
-					} catch (Exception e) {
-						ProcessBuilder pb = new ProcessBuilder("Notepad.exe",
-								canonicalPath);
-						pb.start();
-					}
-				} else {
-					desktop.open(file);
-				}
-			} else {
-				(new Popin()).show("Fichier inexistant", toOpen
-						+ " n'existe pas ");
-			}
+    public void openInBrowser(EpisodeDTO episodeDTO) {
+        try {
+            Desktop.getDesktop().browse(new URI(episodeDTO.getId()));
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+        }
+    }
 
-		} catch (final IOException e) {
-			throw new TechnicalException(e);
-		}
-	}
-
-	public void openDownloadDir() {
-		final UserConfig config = getManager().getUserConfig();
-		open(config.getDownloadOuput().substring(0,
-				config.getDownloadOuput().indexOf("#"))); //$NON-NLS-1$
-	}
-
-	public void updateGrabconfig(Map<String, CategoryDTO> channels) {
-		try {
-			getManager().updateGrabconfig(channels);
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-		}
-	}
-
-	public UserConfig loadUserConfig() {
-		try {
-			return getManager().getUserConfig();
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.fatalError(e.getMessage());
-			return null;
-		}
-	}
-
-	public void saveConfig(UserConfig userConfig) {
-		try {
-			getManager().saveConfig(userConfig);
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-		}
-	}
-
-	public void openMainView(final EventHandler<WindowEvent> eventHandler) {
-		Platform.runLater(new Runnable() {
-			public void run() {
-				primaryStage.show();
-				primaryStage.setOnHiding(eventHandler);
-				primaryStage.setOnCloseRequest(eventHandler);
-				primaryStage.toFront();
-			}
-		});
-	}
-
-	public void setDownloaded(EpisodeDTO episode) {
-		try {
-			getManager().setDownloaded(episode);
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-		}
-	}
-
-	public void openIndex(CategoryDTO category) {
-		final UserConfig config = getManager().getUserConfig();
-		open(DownloadedDAO.getFileIndex(config.getIndexDir(), category));
-	}
-
-	public void restart(EpisodeDTO episode, boolean exportOnly) {
-		try {
-			getManager().restart(episode, exportOnly);
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-		}
-	}
-
-	public Collection<EpisodeDTO> findEpisodeByCategory(CategoryDTO category) {
-		try {
-			return getManager().findEpisodeByCategory(category);
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-			return Collections.emptyList();
-		}
-	}
-
-	public void downloadEpisode(EpisodeDTO episode) {
-		try {
-			getManager().restart(episode, false);
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-		}
-	}
-
-	public void openLogFile() {
-		open(DirUtils.getLogFile());
-	}
-
-	public void copyUrl(EpisodeDTO episode) {
-		Toolkit.getDefaultToolkit().getSystemClipboard()
-				.setContents(new StringSelection(episode.getId()), null);
-	}
-
-	public void openInBrowser(EpisodeDTO episodeDTO) {
-		try {
-			Desktop.getDesktop().browse(new URI(episodeDTO.getId()));
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-		}
-	}
-
-	public void cancel(EpisodeDTO episode) {
-		try {
-			getManager().cancel(episode);
-		} catch (Exception e) {
-			LOG.error("", e);
-			Popin.error(e.getMessage());
-		}
-	}
+    public void cancel(EpisodeDTO episode) {
+        try {
+            getManager().cancel(episode);
+        } catch (Exception e) {
+            LOG.error("", e);
+            Popin.error(e.getMessage());
+        }
+    }
 }

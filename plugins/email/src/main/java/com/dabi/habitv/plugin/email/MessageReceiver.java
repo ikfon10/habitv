@@ -5,6 +5,5 @@ import java.util.Map;
 
 public interface MessageReceiver {
 
-	List<Map<String, String>> getAllMessages();
-
+    List<Map<String, String>> getAllMessages();
 }

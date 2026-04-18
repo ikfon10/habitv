@@ -1,15 +1,14 @@
 package com.dabi.habitv.provider.clubic;
 
-import org.junit.Test;
-
 import com.dabi.habitv.api.plugin.exception.DownloadFailedException;
 import com.dabi.habitv.plugintester.BasePluginProviderTester;
+import org.junit.Test;
 
 public class ClubicPluginManagerTest extends BasePluginProviderTester {
 
-	@Test
-	public final void testProviderClubic() throws InstantiationException, IllegalAccessException, DownloadFailedException {
-		testPluginProvider(ClubicPluginManager.class, true);
-	}
-
+    @Test
+    public final void testProviderClubic()
+            throws InstantiationException, IllegalAccessException, DownloadFailedException {
+        testPluginProvider(ClubicPluginManager.class, true);
+    }
 }

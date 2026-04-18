@@ -8,19 +8,17 @@ import com.dabi.habitv.framework.plugin.utils.CmdExecutor;
 
 public final class CmdPluginExporterManager implements PluginExporterInterface {
 
-	@Override
-	public String getName() {
-		return CmdConf.NAME;
-	}
+    @Override
+    public String getName() {
+        return CmdConf.NAME;
+    }
 
-	@Override
-	public ProcessHolder export(final String cmdProcessor, final String cmd)
-			throws ExportFailedException {
-		try {
-			return new CmdExecutor(cmdProcessor, cmd, CmdConf.MAX_HUNG_TIME);
-		} catch (final ExecutorFailedException e) {
-			throw new ExportFailedException(e);
-		}
-	}
-
+    @Override
+    public ProcessHolder export(final String cmdProcessor, final String cmd) throws ExportFailedException {
+        try {
+            return new CmdExecutor(cmdProcessor, cmd, CmdConf.MAX_HUNG_TIME);
+        } catch (final ExecutorFailedException e) {
+            throw new ExportFailedException(e);
+        }
+    }
 }

@@ -5,20 +5,19 @@ import java.util.ArrayList;
 
 class EpisodeExportIndexRoot implements Serializable {
 
-	private static final long serialVersionUID = 511460727727263392L;
+    private static final long serialVersionUID = 511460727727263392L;
 
-	private ArrayList<EpisodeExportState> episodeExportStates = new ArrayList<>();
+    private ArrayList<EpisodeExportState> episodeExportStates = new ArrayList<>();
 
-	public ArrayList<EpisodeExportState> getEpisodeExportStates() {
-		return episodeExportStates;
-	}
+    public ArrayList<EpisodeExportState> getEpisodeExportStates() {
+        return episodeExportStates;
+    }
 
-	public void addEpisodeExportStates(EpisodeExportState episodeExportState) {
-		this.episodeExportStates.add(episodeExportState);
-	}
+    public void addEpisodeExportStates(EpisodeExportState episodeExportState) {
+        this.episodeExportStates.add(episodeExportState);
+    }
 
-	public void removeEpisodeExportStates(EpisodeExportState episodeExportState) {
-		this.episodeExportStates.remove(episodeExportState);
-	}
-
+    public void removeEpisodeExportStates(EpisodeExportState episodeExportState) {
+        this.episodeExportStates.remove(episodeExportState);
+    }
 }

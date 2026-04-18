@@ -6,10 +6,9 @@ import com.dabi.habitv.core.event.SearchEvent;
 
 public interface CoreSubscriber extends UpdateSubscriber {
 
-	void update(SearchEvent event);
+    void update(SearchEvent event);
 
-	void update(RetrieveEvent event);
+    void update(RetrieveEvent event);
 
-	void update(SearchCategoryEvent event);
-
+    void update(SearchCategoryEvent event);
 }

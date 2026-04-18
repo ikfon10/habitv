@@ -6,11 +6,11 @@ import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 
 /**
  * Define the interface for an auto updatable plugins.
- * 
+ *
  */
 public interface UpdatablePluginInterface extends PluginBaseInterface {
 
-	void update(Publisher<UpdatablePluginEvent> updatePublisher, DownloaderPluginHolder downloaders);
+    void update(Publisher<UpdatablePluginEvent> updatePublisher, DownloaderPluginHolder downloaders);
 
-	String getCurrentVersion(DownloaderPluginHolder downloaders);
+    String getCurrentVersion(DownloaderPluginHolder downloaders);
 }

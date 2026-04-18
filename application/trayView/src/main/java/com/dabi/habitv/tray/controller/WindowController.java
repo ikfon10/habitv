@@ -1,9 +1,17 @@
 package com.dabi.habitv.tray.controller;
 
+import com.dabi.habitv.api.plugin.dto.CategoryDTO;
+import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
+import com.dabi.habitv.tray.Popin;
+import com.dabi.habitv.tray.controller.dl.DownloadController;
+import com.dabi.habitv.tray.controller.todl.IncludeExcludeEnum;
+import com.dabi.habitv.tray.controller.todl.ToDownloadController;
+import com.dabi.habitv.tray.model.ActionProgress;
+import com.dabi.habitv.tray.model.HabitTvViewManager;
+import com.dabi.habitv.tray.view.HabiTvTrayView;
 import java.awt.AWTException;
 import java.awt.SystemTray;
 import java.io.IOException;
-
 import javafx.application.Platform;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -22,189 +30,185 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.dabi.habitv.api.plugin.dto.CategoryDTO;
-import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
-import com.dabi.habitv.tray.Popin;
-import com.dabi.habitv.tray.controller.dl.DownloadController;
-import com.dabi.habitv.tray.controller.todl.IncludeExcludeEnum;
-import com.dabi.habitv.tray.controller.todl.ToDownloadController;
-import com.dabi.habitv.tray.model.ActionProgress;
-import com.dabi.habitv.tray.model.HabitTvViewManager;
-import com.dabi.habitv.tray.view.HabiTvTrayView;
-
 public class WindowController {
 
-	private static final Logger LOG = LoggerFactory.getLogger(WindowController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WindowController.class);
 
-	/*
-	 * DL
-	 */
+    /*
+     * DL
+     */
 
-	@FXML
-	private ProgressIndicator mainProgress;
+    @FXML
+    private ProgressIndicator mainProgress;
 
-	@FXML
-	private Tab downloadTab;
+    @FXML
+    private Tab downloadTab;
 
-	@FXML
-	private Button searchButton;
+    @FXML
+    private Button searchButton;
 
-	@FXML
-	private Button clearButton;
+    @FXML
+    private Button clearButton;
 
-	@FXML
-	private Button retryExportButton;
+    @FXML
+    private Button retryExportButton;
 
-	@FXML
-	private TableView<ActionProgress> downloadTable;
+    @FXML
+    private TableView<ActionProgress> downloadTable;
 
-	@FXML
-	private Button downloadDirButton;
+    @FXML
+    private Button downloadDirButton;
 
-	@FXML
-	private Button indexButton;
+    @FXML
+    private Button indexButton;
 
-	@FXML
-	private Button errorBUtton;
+    @FXML
+    private Button errorBUtton;
 
-	@FXML
-	private Button openLogButton;
+    @FXML
+    private Button openLogButton;
 
-	/*
-	 * TO DL
-	 */
+    /*
+     * TO DL
+     */
 
-	@FXML
-	private ProgressIndicator searchCategoryProgress;
+    @FXML
+    private ProgressIndicator searchCategoryProgress;
 
-	@FXML
-	private Tab toDownloadTab;
+    @FXML
+    private Tab toDownloadTab;
 
-	@FXML
-	private Button refreshCategoryButton;
+    @FXML
+    private Button refreshCategoryButton;
 
-	@FXML
-	private Button cleanCategoryButton;
+    @FXML
+    private Button cleanCategoryButton;
 
-	@FXML
-	private Label indicationText;
+    @FXML
+    private Label indicationText;
 
-	@FXML
-	private TreeView<CategoryDTO> toDLTree;
+    @FXML
+    private TreeView<CategoryDTO> toDLTree;
 
-	@FXML
-	private ListView<EpisodeDTO> episodeListView;
+    @FXML
+    private ListView<EpisodeDTO> episodeListView;
 
-	@FXML
-	private TextField episodeFilter;
+    @FXML
+    private TextField episodeFilter;
 
-	@FXML
-	private TextField categoryFilter;
+    @FXML
+    private TextField categoryFilter;
 
-	@FXML
-	private CheckBox applySavedFilters;
+    @FXML
+    private CheckBox applySavedFilters;
 
-	@FXML
-	private ChoiceBox<IncludeExcludeEnum> filterTypeChoice;
+    @FXML
+    private ChoiceBox<IncludeExcludeEnum> filterTypeChoice;
 
-	@FXML
-	private Button addFilterButton;
+    @FXML
+    private Button addFilterButton;
 
-	@FXML
-	private HBox currentFilterVBox;
+    @FXML
+    private HBox currentFilterVBox;
 
-	/*
-	 * CONFIG
-	 */
+    /*
+     * CONFIG
+     */
 
-	@FXML
-	private Tab configTab;
+    @FXML
+    private Tab configTab;
 
-	@FXML
-	private TextField downloadOuput;
+    @FXML
+    private TextField downloadOuput;
 
-	@FXML
-	private TextField nbrMaxAttempts;
+    @FXML
+    private TextField nbrMaxAttempts;
 
-	@FXML
-	private TextField daemonCheckTimeSec;
+    @FXML
+    private TextField daemonCheckTimeSec;
 
-	@FXML
-	private CheckBox autoUpdate;
+    @FXML
+    private CheckBox autoUpdate;
 
-	private boolean trayMode = false;
+    private boolean trayMode = false;
 
-	public WindowController() {
-	}
+    public WindowController() {}
 
-	public void init(final HabitTvViewManager manager, Stage primaryStage)
-			throws IOException {
+    public void init(final HabitTvViewManager manager, Stage primaryStage) throws IOException {
 
-		try {
+        try {
 
-			downloadTab.setGraphic(new ImageView(new Image((ClassLoader
-					.getSystemResource("dl.png").openStream()))));
-			toDownloadTab.setGraphic(new ImageView(new Image((ClassLoader
-					.getSystemResource("adl.png").openStream()))));
-			configTab.setGraphic(new ImageView(new Image((ClassLoader
-					.getSystemResource("config.png").openStream()))));
+            downloadTab.setGraphic(new ImageView(
+                    new Image((ClassLoader.getSystemResource("dl.png").openStream()))));
+            toDownloadTab.setGraphic(new ImageView(
+                    new Image((ClassLoader.getSystemResource("adl.png").openStream()))));
+            configTab.setGraphic(new ImageView(
+                    new Image((ClassLoader.getSystemResource("config.png").openStream()))));
 
-			final ViewController controller = new ViewController(manager,
-					primaryStage);
-			manager.attach(controller);
+            final ViewController controller = new ViewController(manager, primaryStage);
+            manager.attach(controller);
 
-			if (SystemTray.isSupported()) {
-				try {
-					final HabiTvTrayView view = new HabiTvTrayView(controller,
-							primaryStage);
-					view.init();
-					manager.attach(view);
-					trayMode = true;
-				} catch (AWTException e) {
-					trayMode = false;
-				}
-			}
+            if (SystemTray.isSupported()) {
+                try {
+                    final HabiTvTrayView view = new HabiTvTrayView(controller, primaryStage);
+                    view.init();
+                    manager.attach(view);
+                    trayMode = true;
+                } catch (AWTException e) {
+                    trayMode = false;
+                }
+            }
 
-			if (!trayMode) {
-				primaryStage.setOnCloseRequest(new EventHandler<WindowEvent>() {
+            if (!trayMode) {
+                primaryStage.setOnCloseRequest(new EventHandler<WindowEvent>() {
 
-					@Override
-					public void handle(WindowEvent t) {
-						Platform.exit();
-					}
+                    @Override
+                    public void handle(WindowEvent t) {
+                        Platform.exit();
+                    }
+                });
+            }
 
-				});
-			}
+            DownloadController downloadController = new DownloadController(
+                    mainProgress,
+                    searchButton,
+                    clearButton,
+                    retryExportButton,
+                    downloadTable,
+                    downloadDirButton,
+                    indexButton,
+                    errorBUtton,
+                    openLogButton);
+            manager.attach(downloadController);
+            downloadController.init(controller, manager, primaryStage);
 
-			DownloadController downloadController = new DownloadController(
-					mainProgress, searchButton, clearButton, retryExportButton,
-					downloadTable, downloadDirButton, indexButton, errorBUtton,
-					openLogButton);
-			manager.attach(downloadController);
-			downloadController.init(controller, manager, primaryStage);
+            ToDownloadController toDlController = new ToDownloadController(
+                    searchCategoryProgress,
+                    refreshCategoryButton,
+                    cleanCategoryButton,
+                    toDLTree,
+                    indicationText,
+                    episodeListView,
+                    episodeFilter,
+                    categoryFilter,
+                    applySavedFilters,
+                    filterTypeChoice,
+                    addFilterButton,
+                    currentFilterVBox);
+            toDlController.init(controller, manager, primaryStage);
+            manager.attach(toDlController);
 
-			ToDownloadController toDlController = new ToDownloadController(
-					searchCategoryProgress, refreshCategoryButton,
-					cleanCategoryButton, toDLTree, indicationText,
-					episodeListView, episodeFilter, categoryFilter,
-					applySavedFilters, filterTypeChoice, addFilterButton,
-					currentFilterVBox);
-			toDlController.init(controller, manager, primaryStage);
-			manager.attach(toDlController);
+            new ConfigController(downloadOuput, nbrMaxAttempts, daemonCheckTimeSec, autoUpdate)
+                    .init(controller, manager, primaryStage);
 
-			new ConfigController(downloadOuput, nbrMaxAttempts,
-					daemonCheckTimeSec, autoUpdate).init(controller, manager,
-					primaryStage);
+            controller.startDownloadCheckDemon();
 
-			controller.startDownloadCheckDemon();
-
-		} catch (Throwable e) {
-			LOG.error("", e);
-			Popin.fatalError();
-		}
-	}
+        } catch (Throwable e) {
+            LOG.error("", e);
+            Popin.fatalError();
+        }
+    }
 }

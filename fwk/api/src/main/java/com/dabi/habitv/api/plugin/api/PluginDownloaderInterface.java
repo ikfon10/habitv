@@ -7,14 +7,14 @@ import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 
 public interface PluginDownloaderInterface extends PluginBaseInterface {
 
-	public enum DownloadableState {
-		IMPOSSIBLE, POSSIBLE, SPECIFIC;
-	}
+    public enum DownloadableState {
+        IMPOSSIBLE,
+        POSSIBLE,
+        SPECIFIC;
+    }
 
-	DownloadableState canDownload(String downloadInput);
+    DownloadableState canDownload(String downloadInput);
 
-	ProcessHolder download(final DownloadParamDTO downloadParam,
-			final DownloaderPluginHolder downloaders)
-			throws DownloadFailedException;
-
+    ProcessHolder download(final DownloadParamDTO downloadParam, final DownloaderPluginHolder downloaders)
+            throws DownloadFailedException;
 }

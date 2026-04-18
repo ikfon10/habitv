@@ -4,14 +4,13 @@ import com.dabi.habitv.framework.FrameworkConf;
 
 interface ClubicConf {
 
-	String NAME = "clubic";
+    String NAME = "clubic";
 
-	String EXTENSION = FrameworkConf.MP4;
+    String EXTENSION = FrameworkConf.MP4;
 
-	String HOME_URL = "http://www.clubic.com";
-	
-	String HOME_VIDEO_URL = "http://www.clubic.com/video";
+    String HOME_URL = "http://www.clubic.com";
 
-	String ENCODING = "ISO-8859-1";
+    String HOME_VIDEO_URL = "http://www.clubic.com/video";
 
+    String ENCODING = "ISO-8859-1";
 }

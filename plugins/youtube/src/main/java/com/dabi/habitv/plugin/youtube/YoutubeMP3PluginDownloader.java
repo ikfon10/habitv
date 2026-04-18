@@ -10,27 +10,27 @@ import com.dabi.habitv.framework.plugin.utils.DownloadUtils;
 
 public class YoutubeMP3PluginDownloader implements PluginDownloaderInterface {
 
-	@Override
-	public String getName() {
-		return YoutubeConf.NAME_MP3;
-	}
+    @Override
+    public String getName() {
+        return YoutubeConf.NAME_MP3;
+    }
 
-	@Override
-	public ProcessHolder download(final DownloadParamDTO downloadParam, final DownloaderPluginHolder downloaders) throws DownloadFailedException {
-		DownloadParamDTO downloadParamMp3 = new DownloadParamDTO(downloadParam.getDownloadInput().replace("mp3:", ""),
-		        downloadParam.getDownloadOutput(), "mp3");
-		downloadParamMp3.getParams().putAll(downloadParam.getParams());
-		downloadParamMp3.addParam(FrameworkConf.PARAMETER_ARGS, YoutubeConf.DUMP_CMD_MP3);
-		return DownloadUtils.download(downloadParamMp3, downloaders, YoutubeConf.NAME);
-	}
+    @Override
+    public ProcessHolder download(final DownloadParamDTO downloadParam, final DownloaderPluginHolder downloaders)
+            throws DownloadFailedException {
+        DownloadParamDTO downloadParamMp3 = new DownloadParamDTO(
+                downloadParam.getDownloadInput().replace("mp3:", ""), downloadParam.getDownloadOutput(), "mp3");
+        downloadParamMp3.getParams().putAll(downloadParam.getParams());
+        downloadParamMp3.addParam(FrameworkConf.PARAMETER_ARGS, YoutubeConf.DUMP_CMD_MP3);
+        return DownloadUtils.download(downloadParamMp3, downloaders, YoutubeConf.NAME);
+    }
 
-	@Override
-	public DownloadableState canDownload(final String downloadInput) {
-		if (downloadInput.startsWith("mp3:")) {
-			return DownloadableState.SPECIFIC;
-		} else {
-			return DownloadableState.IMPOSSIBLE;
-		}
-	}
-
+    @Override
+    public DownloadableState canDownload(final String downloadInput) {
+        if (downloadInput.startsWith("mp3:")) {
+            return DownloadableState.SPECIFIC;
+        } else {
+            return DownloadableState.IMPOSSIBLE;
+        }
+    }
 }

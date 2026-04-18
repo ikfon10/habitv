@@ -4,22 +4,21 @@ import java.util.List;
 
 public class TemplateFilled {
 
-	private String comment;
-	
-	private List<TemplateParam> params;
+    private String comment;
 
-	public TemplateFilled(String comment, List<TemplateParam> params) {
-		super();
-		this.comment = comment;
-		this.params = params;
-	}
+    private List<TemplateParam> params;
 
-	public String getComment() {
-		return comment;
-	}
+    public TemplateFilled(String comment, List<TemplateParam> params) {
+        super();
+        this.comment = comment;
+        this.params = params;
+    }
 
-	public List<TemplateParam> getParams() {
-		return params;
-	}
-	
+    public String getComment() {
+        return comment;
+    }
+
+    public List<TemplateParam> getParams() {
+        return params;
+    }
 }

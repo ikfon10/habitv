@@ -1,22 +1,21 @@
 package com.dabi.habitv.tray.controller.todl;
 
 public enum IncludeExcludeEnum {
+    INCLUDE("Inclusion"),
+    EXCLUDE("Exclusion");
 
-	INCLUDE("Inclusion"), EXCLUDE("Exclusion");
+    private String lib;
 
-	private String lib;
+    private IncludeExcludeEnum(String lib) {
+        this.lib = lib;
+    }
 
-	private IncludeExcludeEnum(String lib) {
-		this.lib = lib;
-	}
+    @Override
+    public String toString() {
+        return this.lib;
+    }
 
-	@Override
-	public String toString() {
-		return this.lib;
-	}
-
-	public boolean isInclude() {
-		return this == INCLUDE;
-	}
-
+    public boolean isInclude() {
+        return this == INCLUDE;
+    }
 }

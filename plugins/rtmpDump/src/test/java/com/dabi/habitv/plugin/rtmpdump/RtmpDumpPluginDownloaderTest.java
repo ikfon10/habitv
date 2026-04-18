@@ -1,14 +1,12 @@
 package com.dabi.habitv.plugin.rtmpdump;
 
+import com.dabi.habitv.plugintester.BasePluginUpdateTester;
 import org.junit.Test;
 
-import com.dabi.habitv.plugintester.BasePluginUpdateTester;
+public class RtmpDumpPluginDownloaderTest extends BasePluginUpdateTester {
 
-public class RtmpDumpPluginDownloaderTest extends BasePluginUpdateTester{
-
-	@Test
-	public final void testRtmpDump() throws InstantiationException, IllegalAccessException {
-		testUpdatablePlugin(RtmpDumpPluginDownloader.class);
-	}
-
+    @Test
+    public final void testRtmpDump() throws InstantiationException, IllegalAccessException {
+        testUpdatablePlugin(RtmpDumpPluginDownloader.class);
+    }
 }

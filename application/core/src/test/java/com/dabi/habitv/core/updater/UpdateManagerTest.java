@@ -8,26 +8,21 @@ import org.junit.Test;
 
 public class UpdateManagerTest {
 
-	@BeforeClass
-	public static void setUpBeforeClass() throws Exception {
-	}
+    @BeforeClass
+    public static void setUpBeforeClass() throws Exception {}
 
-	@AfterClass
-	public static void tearDownAfterClass() throws Exception {
-	}
+    @AfterClass
+    public static void tearDownAfterClass() throws Exception {}
 
-	@Before
-	public void setUp() throws Exception {
-	}
+    @Before
+    public void setUp() throws Exception {}
 
-	@After
-	public void tearDown() throws Exception {
-	}
+    @After
+    public void tearDown() throws Exception {}
 
-	@Test
-	public final void testProcess() {
-		final UpdateManager updateManager = new UpdateManager("plugins",true);
-		updateManager.process();
-	}
-
+    @Test
+    public final void testProcess() {
+        final UpdateManager updateManager = new UpdateManager("plugins", true);
+        updateManager.process();
+    }
 }

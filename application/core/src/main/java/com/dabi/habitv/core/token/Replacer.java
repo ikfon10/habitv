@@ -1,27 +1,25 @@
 package com.dabi.habitv.core.token;
 
-import java.util.List;
-
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
+import java.util.List;
 
 abstract class Replacer {
 
-	private final Replacer replacer;
+    private final Replacer replacer;
 
-	Replacer() {
-		super();
-		replacer = null;
-	}
+    Replacer() {
+        super();
+        replacer = null;
+    }
 
-	Replacer(final Replacer replacer) {
-		super();
-		this.replacer = replacer;
-	}
+    Replacer(final Replacer replacer) {
+        super();
+        this.replacer = replacer;
+    }
 
-	abstract String replace(EpisodeDTO episode, List<String> params);
+    abstract String replace(EpisodeDTO episode, List<String> params);
 
-	Replacer getReplacer() {
-		return replacer;
-	}
-
+    Replacer getReplacer() {
+        return replacer;
+    }
 }

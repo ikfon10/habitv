@@ -30,7 +30,6 @@ jobs:
     name: Spotless + Checkstyle + PMD + SpotBugs
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4

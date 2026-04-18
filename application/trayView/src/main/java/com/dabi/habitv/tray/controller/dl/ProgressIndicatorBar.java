@@ -5,32 +5,29 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.text.Text;
 
 class ProgressIndicatorBar extends StackPane {
-	final private ProgressBar bar = new ProgressBar();
-	final private Text text = new Text();
+    private final ProgressBar bar = new ProgressBar();
+    private final Text text = new Text();
 
-	final private static int DEFAULT_LABEL_PADDING = 5;
+    private static final int DEFAULT_LABEL_PADDING = 5;
 
-	ProgressIndicatorBar() {
-		bar.setMaxWidth(Double.MAX_VALUE); // allows the progress bar to expand
-											// to fill available horizontal
-											// space.
-		getChildren().setAll(bar, text);
-	}
+    ProgressIndicatorBar() {
+        bar.setMaxWidth(Double.MAX_VALUE); // allows the progress bar to expand
+        // to fill available horizontal
+        // space.
+        getChildren().setAll(bar, text);
+    }
 
-	// synchronizes the progress indicated with the work done.
-	public void setProgress(Double progress) {
-		if (progress == null) {
-			text.setText("");
-			bar.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
-		} else {
-			text.setText(Math.ceil(progress * 100) + "%");
-			bar.setProgress(progress);
-		}
+    // synchronizes the progress indicated with the work done.
+    public void setProgress(Double progress) {
+        if (progress == null) {
+            text.setText("");
+            bar.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
+        } else {
+            text.setText(Math.ceil(progress * 100) + "%");
+            bar.setProgress(progress);
+        }
 
-		bar.setMinHeight(text.getBoundsInLocal().getHeight()
-				+ DEFAULT_LABEL_PADDING * 2);
-		bar.setMinWidth(text.getBoundsInLocal().getWidth()
-				+ DEFAULT_LABEL_PADDING * 2);
-	}
-
+        bar.setMinHeight(text.getBoundsInLocal().getHeight() + DEFAULT_LABEL_PADDING * 2);
+        bar.setMinWidth(text.getBoundsInLocal().getWidth() + DEFAULT_LABEL_PADDING * 2);
+    }
 }

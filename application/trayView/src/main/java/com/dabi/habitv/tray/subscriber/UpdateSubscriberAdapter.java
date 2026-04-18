@@ -6,36 +6,34 @@ import com.dabi.habitv.core.event.UpdatePluginEvent;
 
 public class UpdateSubscriberAdapter {
 
-	private final UpdateSubscriber updateSubscriber;
+    private final UpdateSubscriber updateSubscriber;
 
-	public UpdateSubscriberAdapter(final UpdateSubscriber updateSubscriber) {
-		super();
-		this.updateSubscriber = updateSubscriber;
-	}
+    public UpdateSubscriberAdapter(final UpdateSubscriber updateSubscriber) {
+        super();
+        this.updateSubscriber = updateSubscriber;
+    }
 
-	class UpdateMainSubscriber implements Subscriber<UpdatePluginEvent> {
+    class UpdateMainSubscriber implements Subscriber<UpdatePluginEvent> {
 
-		@Override
-		public void update(final UpdatePluginEvent event) {
-			updateSubscriber.update(event);
-		}
+        @Override
+        public void update(final UpdatePluginEvent event) {
+            updateSubscriber.update(event);
+        }
+    }
 
-	}
+    class UpdatablePluginSubscriber implements Subscriber<UpdatablePluginEvent> {
 
-	class UpdatablePluginSubscriber implements Subscriber<UpdatablePluginEvent> {
+        @Override
+        public void update(final UpdatablePluginEvent event) {
+            updateSubscriber.update(event);
+        }
+    }
 
-		@Override
-		public void update(final UpdatablePluginEvent event) {
-			updateSubscriber.update(event);
-		}
+    public Subscriber<UpdatePluginEvent> buildUpdateSubscriber() {
+        return new UpdateMainSubscriber();
+    }
 
-	}
-
-	public Subscriber<UpdatePluginEvent> buildUpdateSubscriber() {
-		return new UpdateMainSubscriber();
-	}
-
-	public Subscriber<UpdatablePluginEvent> buildUpdatablePluginSubscriber() {
-		return new UpdatablePluginSubscriber();
-	}
+    public Subscriber<UpdatablePluginEvent> buildUpdatablePluginSubscriber() {
+        return new UpdatablePluginSubscriber();
+    }
 }

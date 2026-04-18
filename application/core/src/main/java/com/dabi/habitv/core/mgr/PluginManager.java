@@ -1,8 +1,5 @@
 package com.dabi.habitv.core.mgr;
 
-import java.util.Collection;
-import java.util.Map;
-
 import com.dabi.habitv.api.plugin.api.PluginBaseInterface;
 import com.dabi.habitv.api.plugin.api.PluginDownloaderInterface;
 import com.dabi.habitv.api.plugin.api.PluginExporterInterface;
@@ -21,130 +18,122 @@ import com.dabi.habitv.core.config.UserConfig;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
 import com.dabi.habitv.core.plugin.PluginFactory;
 import com.dabi.habitv.core.updater.UpdateManager;
+import java.util.Collection;
+import java.util.Map;
 
 public class PluginManager {
 
-	private final UpdateManager updateManager;
+    private final UpdateManager updateManager;
 
-	private final Publisher<UpdatablePluginEvent> updatablePluginPublisher = new Publisher<>();
+    private final Publisher<UpdatablePluginEvent> updatablePluginPublisher = new Publisher<>();
 
-	private final PluginFactory pluginFactory;
+    private final PluginFactory pluginFactory;
 
-	private final DownloaderPluginHolder downloadersHolder;
+    private final DownloaderPluginHolder downloadersHolder;
 
-	private final ExporterPluginHolder exportersHolder;
+    private final ExporterPluginHolder exportersHolder;
 
-	private final ProviderPluginHolder providersHolder;
+    private final ProviderPluginHolder providersHolder;
 
-	public PluginManager(final UserConfig config) {
-		updateManager = new UpdateManager(config.getPluginDir(),
-				config.autoriseSnapshot());
-		pluginFactory = new PluginFactory(config.getPluginDir());
+    public PluginManager(final UserConfig config) {
+        updateManager = new UpdateManager(config.getPluginDir(), config.autoriseSnapshot());
+        pluginFactory = new PluginFactory(config.getPluginDir());
 
-		downloadersHolder = new DownloaderPluginHolder(
-				config.getCmdProcessor(),
-				pluginFactory.loadPlugins(PluginDownloaderInterface.class),
-				config.getDownloader(), config.getDownloadOuput(),
-				config.getIndexDir(), config.getBinDir(), config.getPluginDir());
-		providersHolder = new ProviderPluginHolder(
-				pluginFactory.loadPlugins(PluginProviderInterface.class));
-		exportersHolder = new ExporterPluginHolder(
-				pluginFactory.loadPlugins(PluginExporterInterface.class),
-				config.getExporter());
-	}
+        downloadersHolder = new DownloaderPluginHolder(
+                config.getCmdProcessor(),
+                pluginFactory.loadPlugins(PluginDownloaderInterface.class),
+                config.getDownloader(),
+                config.getDownloadOuput(),
+                config.getIndexDir(),
+                config.getBinDir(),
+                config.getPluginDir());
+        providersHolder = new ProviderPluginHolder(pluginFactory.loadPlugins(PluginProviderInterface.class));
+        exportersHolder = new ExporterPluginHolder(
+                pluginFactory.loadPlugins(PluginExporterInterface.class), config.getExporter());
+    }
 
-	public void update() {
-		updateManager.process();
-		loadPlugins();
-		pluginAutoUpdate();
-	}
+    public void update() {
+        updateManager.process();
+        loadPlugins();
+        pluginAutoUpdate();
+    }
 
-	private void pluginAutoUpdate() {
-		updatablePluginPublisher.addNews(new UpdatablePluginEvent(
-				UpdatablePluginStateEnum.STARTING_ALL, countPlugins()));
+    private void pluginAutoUpdate() {
+        updatablePluginPublisher.addNews(
+                new UpdatablePluginEvent(UpdatablePluginStateEnum.STARTING_ALL, countPlugins()));
 
-		for (final PluginDownloaderInterface downloader : downloadersHolder
-				.getPlugins()) {
-			updateUpdatablePlugin(downloader);
-		}
-		for (final PluginExporterInterface exporter : exportersHolder
-				.getPlugins()) {
-			updateUpdatablePlugin(exporter);
-		}
-		for (final PluginProviderInterface provider : providersHolder
-				.getPlugins()) {
-			updateUpdatablePlugin(provider);
-		}
+        for (final PluginDownloaderInterface downloader : downloadersHolder.getPlugins()) {
+            updateUpdatablePlugin(downloader);
+        }
+        for (final PluginExporterInterface exporter : exportersHolder.getPlugins()) {
+            updateUpdatablePlugin(exporter);
+        }
+        for (final PluginProviderInterface provider : providersHolder.getPlugins()) {
+            updateUpdatablePlugin(provider);
+        }
 
-		updatablePluginPublisher.addNews(new UpdatablePluginEvent(
-				UpdatablePluginStateEnum.ALL_DONE));
-	}
+        updatablePluginPublisher.addNews(new UpdatablePluginEvent(UpdatablePluginStateEnum.ALL_DONE));
+    }
 
-	private String countPlugins() {
-		return String.valueOf(downloadersHolder.getPlugins().size()
-				+ exportersHolder.getPlugins().size()
-				+ providersHolder.getPlugins().size());
-	}
+    private String countPlugins() {
+        return String.valueOf(downloadersHolder.getPlugins().size()
+                + exportersHolder.getPlugins().size()
+                + providersHolder.getPlugins().size());
+    }
 
-	private void updateUpdatablePlugin(final PluginBaseInterface plugin) {
-		if (UpdatablePluginInterface.class.isInstance(plugin)) {
-			((UpdatablePluginInterface) plugin).update(
-					updatablePluginPublisher, downloadersHolder);
-		}
-	}
+    private void updateUpdatablePlugin(final PluginBaseInterface plugin) {
+        if (UpdatablePluginInterface.class.isInstance(plugin)) {
+            ((UpdatablePluginInterface) plugin).update(updatablePluginPublisher, downloadersHolder);
+        }
+    }
 
-	private void loadPlugins() {
-		pluginFactory.init();
-		providersHolder.setPlugins(pluginFactory
-				.loadPlugins(PluginProviderInterface.class));
-		downloadersHolder.setPlugins(pluginFactory
-				.loadPlugins(PluginDownloaderInterface.class));
-		exportersHolder.setPlugins(pluginFactory
-				.loadPlugins(PluginExporterInterface.class));
-	}
+    private void loadPlugins() {
+        pluginFactory.init();
+        providersHolder.setPlugins(pluginFactory.loadPlugins(PluginProviderInterface.class));
+        downloadersHolder.setPlugins(pluginFactory.loadPlugins(PluginDownloaderInterface.class));
+        exportersHolder.setPlugins(pluginFactory.loadPlugins(PluginExporterInterface.class));
+    }
 
-	public void setProxy(final Map<ProtocolEnum, ProxyDTO> defaultProxyMap,
-			final Map<String, Map<ProtocolEnum, ProxyDTO>> plugin2protocol2proxy) {
-		setProxy(defaultProxyMap, plugin2protocol2proxy,
-				providersHolder.getPlugins());
-	}
+    public void setProxy(
+            final Map<ProtocolEnum, ProxyDTO> defaultProxyMap,
+            final Map<String, Map<ProtocolEnum, ProxyDTO>> plugin2protocol2proxy) {
+        setProxy(defaultProxyMap, plugin2protocol2proxy, providersHolder.getPlugins());
+    }
 
-	private void setProxy(
-			final Map<ProtocolEnum, ProxyDTO> defaultProxyMap,
-			final Map<String, Map<ProtocolEnum, ProxyDTO>> plugin2protocol2proxy,
-			final Collection<? extends PluginBaseInterface> plugins) {
-		// set the proxy to each plugin
-		for (final PluginBaseInterface plugin : plugins) {
-			if (PluginWithProxyInterface.class.isInstance(plugin)) {
-				final PluginWithProxyInterface pluginWithProxy = (PluginWithProxyInterface) plugin;
-				Map<ProtocolEnum, ProxyDTO> proxies = plugin2protocol2proxy
-						.get(plugin.getName());
-				if (proxies == null) {
-					proxies = defaultProxyMap;
-				}
-				pluginWithProxy.setProxies(proxies);
-			}
-		}
-	}
+    private void setProxy(
+            final Map<ProtocolEnum, ProxyDTO> defaultProxyMap,
+            final Map<String, Map<ProtocolEnum, ProxyDTO>> plugin2protocol2proxy,
+            final Collection<? extends PluginBaseInterface> plugins) {
+        // set the proxy to each plugin
+        for (final PluginBaseInterface plugin : plugins) {
+            if (PluginWithProxyInterface.class.isInstance(plugin)) {
+                final PluginWithProxyInterface pluginWithProxy = (PluginWithProxyInterface) plugin;
+                Map<ProtocolEnum, ProxyDTO> proxies = plugin2protocol2proxy.get(plugin.getName());
+                if (proxies == null) {
+                    proxies = defaultProxyMap;
+                }
+                pluginWithProxy.setProxies(proxies);
+            }
+        }
+    }
 
-	public DownloaderPluginHolder getDownloadersHolder() {
-		return downloadersHolder;
-	}
+    public DownloaderPluginHolder getDownloadersHolder() {
+        return downloadersHolder;
+    }
 
-	public ExporterPluginHolder getExportersHolder() {
-		return exportersHolder;
-	}
+    public ExporterPluginHolder getExportersHolder() {
+        return exportersHolder;
+    }
 
-	public ProviderPluginHolder getProvidersHolder() {
-		return providersHolder;
-	}
+    public ProviderPluginHolder getProvidersHolder() {
+        return providersHolder;
+    }
 
-	public Publisher<UpdatablePluginEvent> getUpdatablePluginPublisher() {
-		return updatablePluginPublisher;
-	}
+    public Publisher<UpdatablePluginEvent> getUpdatablePluginPublisher() {
+        return updatablePluginPublisher;
+    }
 
-	public Publisher<UpdatePluginEvent> getUpdatePluginPublisher() {
-		return updateManager.getUpdatePublisher();
-	}
-
+    public Publisher<UpdatePluginEvent> getUpdatePluginPublisher() {
+        return updateManager.getUpdatePublisher();
+    }
 }

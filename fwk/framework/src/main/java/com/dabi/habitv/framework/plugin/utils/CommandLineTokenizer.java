@@ -19,51 +19,50 @@ import java.util.List;
  */
 public final class CommandLineTokenizer {
 
-	private CommandLineTokenizer() {
-	}
+    private CommandLineTokenizer() {}
 
-	public static List<String> tokenize(final String cmd) {
-		if (cmd == null) {
-			return Collections.emptyList();
-		}
-		final List<String> out = new ArrayList<>();
-		final StringBuilder current = new StringBuilder();
-		boolean inDouble = false;
-		boolean inSingle = false;
-		for (int i = 0; i < cmd.length(); i++) {
-			final char c = cmd.charAt(i);
-			if (inDouble) {
-				if (c == '\\' && i + 1 < cmd.length()) {
-					current.append(cmd.charAt(++i));
-				} else if (c == '"') {
-					inDouble = false;
-				} else {
-					current.append(c);
-				}
-			} else if (inSingle) {
-				if (c == '\'') {
-					inSingle = false;
-				} else {
-					current.append(c);
-				}
-			} else {
-				if (c == '"') {
-					inDouble = true;
-				} else if (c == '\'') {
-					inSingle = true;
-				} else if (Character.isWhitespace(c)) {
-					if (current.length() > 0) {
-						out.add(current.toString());
-						current.setLength(0);
-					}
-				} else {
-					current.append(c);
-				}
-			}
-		}
-		if (current.length() > 0) {
-			out.add(current.toString());
-		}
-		return out;
-	}
+    public static List<String> tokenize(final String cmd) {
+        if (cmd == null) {
+            return Collections.emptyList();
+        }
+        final List<String> out = new ArrayList<>();
+        final StringBuilder current = new StringBuilder();
+        boolean inDouble = false;
+        boolean inSingle = false;
+        for (int i = 0; i < cmd.length(); i++) {
+            final char c = cmd.charAt(i);
+            if (inDouble) {
+                if (c == '\\' && i + 1 < cmd.length()) {
+                    current.append(cmd.charAt(++i));
+                } else if (c == '"') {
+                    inDouble = false;
+                } else {
+                    current.append(c);
+                }
+            } else if (inSingle) {
+                if (c == '\'') {
+                    inSingle = false;
+                } else {
+                    current.append(c);
+                }
+            } else {
+                if (c == '"') {
+                    inDouble = true;
+                } else if (c == '\'') {
+                    inSingle = true;
+                } else if (Character.isWhitespace(c)) {
+                    if (current.length() > 0) {
+                        out.add(current.toString());
+                        current.setLength(0);
+                    }
+                } else {
+                    current.append(c);
+                }
+            }
+        }
+        if (current.length() > 0) {
+            out.add(current.toString());
+        }
+        return out;
+    }
 }

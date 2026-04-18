@@ -1,15 +1,13 @@
 package com.dabi.habitv.provider.sixplay;
 
-import org.junit.Test;
-
 import com.dabi.habitv.api.plugin.exception.DownloadFailedException;
 import com.dabi.habitv.plugintester.BasePluginProviderTester;
+import org.junit.Test;
 
 public class SixPlayPluginManagerTest extends BasePluginProviderTester {
 
-	@Test
-	public final void testProviderWat() throws InstantiationException, IllegalAccessException, DownloadFailedException {
-		testPluginProvider(SixPlayPluginManager.class, true);
-	}
-
+    @Test
+    public final void testProviderWat() throws InstantiationException, IllegalAccessException, DownloadFailedException {
+        testPluginProvider(SixPlayPluginManager.class, true);
+    }
 }

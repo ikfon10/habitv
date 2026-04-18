@@ -1,5 +1,8 @@
 package com.dabi.habitv.tray.model;
 
+import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
+import com.dabi.habitv.api.plugin.holder.ProcessHolder;
+import com.dabi.habitv.core.event.EpisodeStateEnum;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -7,74 +10,69 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.TreeSet;
 
-import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
-import com.dabi.habitv.api.plugin.holder.ProcessHolder;
-import com.dabi.habitv.core.event.EpisodeStateEnum;
-
 public class ProgressionModel {
 
-	private static final int MAX_SIZE = 100;
-	private final Set<ActionProgress> episodeName2ActionProgress = Collections
-			.synchronizedSortedSet(new TreeSet<ActionProgress>());
+    private static final int MAX_SIZE = 100;
+    private final Set<ActionProgress> episodeName2ActionProgress =
+            Collections.synchronizedSortedSet(new TreeSet<ActionProgress>());
 
-	public synchronized void updateActionProgress(final EpisodeDTO episode,
-			final EpisodeStateEnum state, final String info,
-			final ProcessHolder processHolder) {
-		ActionProgress actionInProgress = getAction(episode);
-		if (actionInProgress == null) {
-			actionInProgress = new ActionProgress(episode, state, info,
-					processHolder);
-			episodeName2ActionProgress.add(actionInProgress);
-			if (episodeName2ActionProgress.size() > MAX_SIZE) {
-				clear();
-			}
-		} else {
-			actionInProgress.setState(state);
-			actionInProgress.setProcessHolder(processHolder);
-			actionInProgress.setInfo(info);
-		}
-	}
+    public synchronized void updateActionProgress(
+            final EpisodeDTO episode,
+            final EpisodeStateEnum state,
+            final String info,
+            final ProcessHolder processHolder) {
+        ActionProgress actionInProgress = getAction(episode);
+        if (actionInProgress == null) {
+            actionInProgress = new ActionProgress(episode, state, info, processHolder);
+            episodeName2ActionProgress.add(actionInProgress);
+            if (episodeName2ActionProgress.size() > MAX_SIZE) {
+                clear();
+            }
+        } else {
+            actionInProgress.setState(state);
+            actionInProgress.setProcessHolder(processHolder);
+            actionInProgress.setInfo(info);
+        }
+    }
 
-	public ActionProgress getAction(final EpisodeDTO episode) {
-		ActionProgress ret = null;
-		for (final ActionProgress actionProgress : getEpisodeName2ActionProgress()) {
-			if (actionProgress.getEpisode().equals(episode)) {
-				ret = actionProgress;
-			}
-		}
-		return ret;
-	}
+    public ActionProgress getAction(final EpisodeDTO episode) {
+        ActionProgress ret = null;
+        for (final ActionProgress actionProgress : getEpisodeName2ActionProgress()) {
+            if (actionProgress.getEpisode().equals(episode)) {
+                ret = actionProgress;
+            }
+        }
+        return ret;
+    }
 
-	public Collection<ActionProgress> getEpisodeName2ActionProgress() {
-		return new ArrayList<>(episodeName2ActionProgress);
-	}
+    public Collection<ActionProgress> getEpisodeName2ActionProgress() {
+        return new ArrayList<>(episodeName2ActionProgress);
+    }
 
-	public boolean isAllActionDone() {
-		boolean ret = true;
-		for (final ActionProgress actionProgress : getEpisodeName2ActionProgress()) {
-			if (!isActionDone(actionProgress)) {
-				ret = false;
-				break;
-			}
-		}
-		return ret;
-	}
+    public boolean isAllActionDone() {
+        boolean ret = true;
+        for (final ActionProgress actionProgress : getEpisodeName2ActionProgress()) {
+            if (!isActionDone(actionProgress)) {
+                ret = false;
+                break;
+            }
+        }
+        return ret;
+    }
 
-	private boolean isActionDone(final ActionProgress actionProgress) {
-		final EpisodeStateEnum state = actionProgress.getState();
-		return state != null && state.isDone();
-	}
+    private boolean isActionDone(final ActionProgress actionProgress) {
+        final EpisodeStateEnum state = actionProgress.getState();
+        return state != null && state.isDone();
+    }
 
-	public void clear() {
-		final Iterator<ActionProgress> it = episodeName2ActionProgress
-				.iterator();
-		ActionProgress actionProgress;
-		while (it.hasNext()) {
-			actionProgress = it.next();
-			if (isActionDone(actionProgress)) {
-				it.remove();
-			}
-		}
-	}
-
+    public void clear() {
+        final Iterator<ActionProgress> it = episodeName2ActionProgress.iterator();
+        ActionProgress actionProgress;
+        while (it.hasNext()) {
+            actionProgress = it.next();
+            if (isActionDone(actionProgress)) {
+                it.remove();
+            }
+        }
+    }
 }

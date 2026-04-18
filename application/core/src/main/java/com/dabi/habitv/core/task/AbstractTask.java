@@ -1,109 +1,106 @@
 package com.dabi.habitv.core.task;
 
+import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.dabi.habitv.api.plugin.exception.TechnicalException;
-
 abstract class AbstractTask<R> implements Callable<R> {
 
-	protected static final Logger LOG = LoggerFactory.getLogger(AbstractTask.class);
+    protected static final Logger LOG = LoggerFactory.getLogger(AbstractTask.class);
 
-	private String category = null;
+    private String category = null;
 
-	private TaskListener listener;
+    private TaskListener listener;
 
-	private Future<R> future;
+    private Future<R> future;
 
-	private boolean running = false;
+    private boolean running = false;
 
-	private boolean canceled = false;
+    private boolean canceled = false;
 
-	@Override
-	public final R call() { // NO_UCD (test only)
-		if (!canceled) {
-			R result;
-			running = true;
-			try {
-				started();
-				Thread.currentThread().setName(toString());
-				result = doCall();
-				if (listener != null) {
-					listener.onTaskEnded();
-				}
-				ended();
-			} catch (final Throwable e) {
-				if (listener != null) {
-					listener.onTaskFailed();
-				}
-				failed(e);
-				throw new TaskFailedException(e);
-			} finally {
-				running = false;
-				if (canceled){
-					canceled();
-				}
-			}
-			return result;
-		} else {
-			canceled();
-			return null;
-		}
-	}
+    @Override
+    public final R call() { // NO_UCD (test only)
+        if (!canceled) {
+            R result;
+            running = true;
+            try {
+                started();
+                Thread.currentThread().setName(toString());
+                result = doCall();
+                if (listener != null) {
+                    listener.onTaskEnded();
+                }
+                ended();
+            } catch (final Throwable e) {
+                if (listener != null) {
+                    listener.onTaskFailed();
+                }
+                failed(e);
+                throw new TaskFailedException(e);
+            } finally {
+                running = false;
+                if (canceled) {
+                    canceled();
+                }
+            }
+            return result;
+        } else {
+            canceled();
+            return null;
+        }
+    }
 
-	protected abstract void adding();// appelé avant le démarrage du thread
+    protected abstract void adding(); // appelé avant le démarrage du thread
 
-	protected abstract void failed(Throwable e);
+    protected abstract void failed(Throwable e);
 
-	protected abstract void ended();
-	
-	protected abstract void canceled();
+    protected abstract void ended();
 
-	protected abstract void started();
+    protected abstract void canceled();
 
-	protected abstract R doCall() throws Exception;
+    protected abstract void started();
 
-	final void addedTo(final String category, final Future<R> future) {
-		this.category = category;
-		this.future = future;
-	}
+    protected abstract R doCall() throws Exception;
 
-	void waitEndOfTreatment() {
-		getResult();
-	}
+    final void addedTo(final String category, final Future<R> future) {
+        this.category = category;
+        this.future = future;
+    }
 
-	public R getResult() {
-		try {
-			return future == null ? null : future.get();
-		} catch (InterruptedException | ExecutionException e) {
-			throw new TechnicalException(e);
-		}
-	}
+    void waitEndOfTreatment() {
+        getResult();
+    }
 
-	public final String getCategory() {
-		return category;
-	}
+    public R getResult() {
+        try {
+            return future == null ? null : future.get();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new TechnicalException(e);
+        }
+    }
 
-	public void setListener(final TaskListener listener) {
-		this.listener = listener;
-	}
+    public final String getCategory() {
+        return category;
+    }
 
-	@Override
-	public abstract String toString();
+    public void setListener(final TaskListener listener) {
+        this.listener = listener;
+    }
 
-	public boolean isRunning() {
-		return running;
-	}
+    @Override
+    public abstract String toString();
 
-	public void cancel() {
-		canceled = true;
-		if (future != null) {
-			future.cancel(true);
-		}
-	}
+    public boolean isRunning() {
+        return running;
+    }
 
+    public void cancel() {
+        canceled = true;
+        if (future != null) {
+            future.cancel(true);
+        }
+    }
 }

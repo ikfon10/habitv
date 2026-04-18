@@ -4,14 +4,13 @@ import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 
 abstract class AbstractEpisodeTask extends AbstractTask<Object> {
 
-	private final EpisodeDTO episode;
+    private final EpisodeDTO episode;
 
-	AbstractEpisodeTask(final EpisodeDTO episode) {
-		this.episode = episode;
-	}
+    AbstractEpisodeTask(final EpisodeDTO episode) {
+        this.episode = episode;
+    }
 
-	public EpisodeDTO getEpisode() {
-		return episode;
-	}
-
+    public EpisodeDTO getEpisode() {
+        return episode;
+    }
 }

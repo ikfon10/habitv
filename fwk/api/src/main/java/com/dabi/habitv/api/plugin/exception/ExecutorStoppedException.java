@@ -5,20 +5,18 @@ import org.slf4j.LoggerFactory;
 
 public class ExecutorStoppedException extends RuntimeException {
 
-	protected static final Logger LOG = LoggerFactory
-			.getLogger(ExecutorStoppedException.class);
+    protected static final Logger LOG = LoggerFactory.getLogger(ExecutorStoppedException.class);
 
-	private static final long serialVersionUID = -3244886187302237470L;
+    private static final long serialVersionUID = -3244886187302237470L;
 
-	private final String cmd;
+    private final String cmd;
 
-	public ExecutorStoppedException(final String cmd) {
-		super("Command stopped");
-		this.cmd = cmd;
-	}
+    public ExecutorStoppedException(final String cmd) {
+        super("Command stopped");
+        this.cmd = cmd;
+    }
 
-	public String getCmd() {
-		return cmd;
-	}
-
+    public String getCmd() {
+        return cmd;
+    }
 }

@@ -1,9 +1,18 @@
 package com.dabi.habitv.tray.controller.dl;
 
+import com.dabi.habitv.api.plugin.exception.TechnicalException;
+import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
+import com.dabi.habitv.core.event.EpisodeStateEnum;
+import com.dabi.habitv.core.event.RetrieveEvent;
+import com.dabi.habitv.core.event.SearchCategoryEvent;
+import com.dabi.habitv.core.event.SearchEvent;
+import com.dabi.habitv.core.event.UpdatePluginEvent;
+import com.dabi.habitv.tray.controller.BaseController;
+import com.dabi.habitv.tray.model.ActionProgress;
+import com.dabi.habitv.tray.subscriber.CoreSubscriber;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
-
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -16,354 +25,331 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 
-import com.dabi.habitv.api.plugin.exception.TechnicalException;
-import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
-import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetrieveEvent;
-import com.dabi.habitv.core.event.SearchCategoryEvent;
-import com.dabi.habitv.core.event.SearchEvent;
-import com.dabi.habitv.core.event.UpdatePluginEvent;
-import com.dabi.habitv.tray.controller.BaseController;
-import com.dabi.habitv.tray.model.ActionProgress;
-import com.dabi.habitv.tray.subscriber.CoreSubscriber;
+public class DownloadController extends BaseController implements CoreSubscriber {
 
-public class DownloadController extends BaseController implements
-		CoreSubscriber {
+    private Button searchButton;
 
-	private Button searchButton;
+    private Button clearButton;
 
-	private Button clearButton;
+    private Button retryExportButton;
 
-	private Button retryExportButton;
+    private TableView<ActionProgress> downloadTable;
 
-	private TableView<ActionProgress> downloadTable;
+    private Button downloadDirButton;
 
-	private Button downloadDirButton;
+    private Button indexButton;
 
-	private Button indexButton;
+    private Button errorBUtton;
 
-	private Button errorBUtton;
+    private ProgressIndicator mainProgress;
 
-	private ProgressIndicator mainProgress;
+    private Button openLogButton;
 
-	private Button openLogButton;
+    private EtatColumn etatColumn;
 
-	private EtatColumn etatColumn;
+    @SuppressWarnings("unchecked")
+    public DownloadController(
+            ProgressIndicator mainProgress,
+            Button searchButton,
+            Button clearButton,
+            Button retryExportButton,
+            final TableView<ActionProgress> downloadTable,
+            Button downloadDirButton,
+            Button indexButton,
+            Button errorBUtton,
+            Button openLogButton) {
+        super();
+        this.mainProgress = mainProgress;
+        this.searchButton = searchButton;
+        this.clearButton = clearButton;
+        this.retryExportButton = retryExportButton;
+        this.downloadTable = downloadTable;
+        this.downloadDirButton = downloadDirButton;
+        this.indexButton = indexButton;
+        this.errorBUtton = errorBUtton;
+        this.openLogButton = openLogButton;
+        runCheckProgressThread();
 
-	@SuppressWarnings("unchecked")
-	public DownloadController(ProgressIndicator mainProgress,
-			Button searchButton, Button clearButton, Button retryExportButton,
-			final TableView<ActionProgress> downloadTable,
-			Button downloadDirButton, Button indexButton, Button errorBUtton,
-			Button openLogButton) {
-		super();
-		this.mainProgress = mainProgress;
-		this.searchButton = searchButton;
-		this.clearButton = clearButton;
-		this.retryExportButton = retryExportButton;
-		this.downloadTable = downloadTable;
-		this.downloadDirButton = downloadDirButton;
-		this.indexButton = indexButton;
-		this.errorBUtton = errorBUtton;
-		this.openLogButton = openLogButton;
-		runCheckProgressThread();
+        etatColumn = new EtatColumn(getController());
 
-		etatColumn = new EtatColumn(getController());
+        this.downloadTable.getColumns().clear();
 
-		this.downloadTable.getColumns().clear();
+        this.downloadTable.setOnContextMenuRequested(new EventHandler<Event>() {
 
-		this.downloadTable.setOnContextMenuRequested(new EventHandler<Event>() {
+            @Override
+            public void handle(Event event) {
+                buildMenuItem(downloadTable.getSelectionModel().getSelectedItems());
+            }
+        });
+        this.downloadTable
+                .getColumns()
+                .addAll(new PluginColumn(), new CategoryColumn(), new EpisodeColumn(), etatColumn);
 
-			@Override
-			public void handle(Event event) {
-				buildMenuItem(downloadTable.getSelectionModel()
-						.getSelectedItems());
-			}
-		});
-		this.downloadTable.getColumns().addAll(new PluginColumn(),
-				new CategoryColumn(), new EpisodeColumn(), etatColumn);
+        this.downloadTable.setContextMenu(new ContextMenu());
+    }
 
-		this.downloadTable.setContextMenu(new ContextMenu());
-	}
+    void buildMenuItem(final ObservableList<ActionProgress> actionProgressList) {
+        ContextMenu contextMenu = this.downloadTable.getContextMenu();
+        contextMenu.getItems().clear();
+        if (ActionProgress.isInProgress(actionProgressList)) {
+            MenuItem menuItemStop = new MenuItem("Arrêter");
+            menuItemStop.setOnAction(new EventHandler<ActionEvent>() {
 
-	void buildMenuItem(final ObservableList<ActionProgress> actionProgressList) {
-		ContextMenu contextMenu = this.downloadTable.getContextMenu();
-		contextMenu.getItems().clear();
-		if (ActionProgress.isInProgress(actionProgressList)) {
-			MenuItem menuItemStop = new MenuItem("Arrêter");
-			menuItemStop.setOnAction(new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent event) {
+                    for (ActionProgress actionProgress : actionProgressList) {
+                        if (actionProgress.getProcessHolder() != null) {
+                            actionProgress.getProcessHolder().stop();
+                        }
+                    }
+                }
+            });
+            contextMenu.getItems().add(menuItemStop);
+            MenuItem menuItemStopAndSetAsDL = new MenuItem("Arrêter et marquer comme téléchargé");
+            menuItemStopAndSetAsDL.setOnAction(new EventHandler<ActionEvent>() {
 
-				@Override
-				public void handle(ActionEvent event) {
-					for (ActionProgress actionProgress : actionProgressList) {
-						if (actionProgress.getProcessHolder() != null) {
-							actionProgress.getProcessHolder().stop();
-						}
-					}
-				}
-			});
-			contextMenu.getItems().add(menuItemStop);
-			MenuItem menuItemStopAndSetAsDL = new MenuItem(
-					"Arrêter et marquer comme téléchargé");
-			menuItemStopAndSetAsDL.setOnAction(new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent event) {
+                    for (ActionProgress actionProgress : actionProgressList) {
+                        if (actionProgress.getProcessHolder() != null) {
+                            actionProgress.getProcessHolder().stop();
+                        } else {
+                            getController().cancel(actionProgress.getEpisode());
+                        }
+                        getController().setDownloaded(actionProgress.getEpisode());
+                    }
+                }
+            });
+            contextMenu.getItems().add(menuItemStopAndSetAsDL);
+        }
+        MenuItem menuItemOpenIndex = new MenuItem("Ouvrir l'index");
+        menuItemOpenIndex.setOnAction(new EventHandler<ActionEvent>() {
 
-				@Override
-				public void handle(ActionEvent event) {
-					for (ActionProgress actionProgress : actionProgressList) {
-						if (actionProgress.getProcessHolder() != null) {
-							actionProgress.getProcessHolder().stop();
-						} else {
-							getController().cancel(
-									actionProgress.getEpisode());
-						}
-						getController().setDownloaded(
-								actionProgress.getEpisode());
-					}
-				}
-			});
-			contextMenu.getItems().add(menuItemStopAndSetAsDL);
-		}
-		MenuItem menuItemOpenIndex = new MenuItem("Ouvrir l'index");
-		menuItemOpenIndex.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                for (ActionProgress actionProgress : actionProgressList) {
+                    getController().openIndex(actionProgress.getEpisode().getCategory());
+                }
+            }
+        });
+        contextMenu.getItems().add(menuItemOpenIndex);
 
-			@Override
-			public void handle(ActionEvent event) {
-				for (ActionProgress actionProgress : actionProgressList) {
-					getController().openIndex(
-							actionProgress.getEpisode().getCategory());
-				}
-			}
-		});
-		contextMenu.getItems().add(menuItemOpenIndex);
+        if (ActionProgress.hasFailed(actionProgressList)) {
+            MenuItem menuItemReStart = new MenuItem("Relancer");
+            menuItemReStart.setOnAction(new EventHandler<ActionEvent>() {
 
-		if (ActionProgress.hasFailed(actionProgressList)) {
-			MenuItem menuItemReStart = new MenuItem("Relancer");
-			menuItemReStart.setOnAction(new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent event) {
+                    for (ActionProgress actionProgress : actionProgressList) {
+                        getController()
+                                .restart(
+                                        actionProgress.getEpisode(),
+                                        actionProgress.getState().isExport());
+                    }
+                }
+            });
+            contextMenu.getItems().add(menuItemReStart);
+        }
+        downloadTable.setContextMenu(contextMenu);
+    }
 
-				@Override
-				public void handle(ActionEvent event) {
-					for (ActionProgress actionProgress : actionProgressList) {
-						getController().restart(actionProgress.getEpisode(),
-								actionProgress.getState().isExport());
-					}
-				}
-			});
-			contextMenu.getItems().add(menuItemReStart);
-		}
-		downloadTable.setContextMenu(contextMenu);
-	}
+    public void init() {
+        downloadTable.getItems().clear();
+        addTooltip();
+        updateDownloadPanel();
+        addDownloadActions();
+        addExportActions();
+        addFilesAndFoldersActions();
+    }
 
-	public void init() {
-		downloadTable.getItems().clear();
-		addTooltip();
-		updateDownloadPanel();
-		addDownloadActions();
-		addExportActions();
-		addFilesAndFoldersActions();
-	}
+    private void runCheckProgressThread() {
+        new Thread(new Runnable() {
 
-	private void runCheckProgressThread() {
-		new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        while (true) {
+                            try {
+                                Thread.sleep(1000);
+                                Platform.runLater(new Runnable() {
 
-			@Override
-			public void run() {
-				while (true) {
-					try {
-						Thread.sleep(1000);
-						Platform.runLater(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        updateDownloadPanel();
+                                    }
+                                });
+                            } catch (final InterruptedException e) {
+                                throw new TechnicalException(e);
+                            }
+                        }
+                    }
+                })
+                .start();
+    }
 
-							@Override
-							public void run() {
-								updateDownloadPanel();
-							}
-						});
-					} catch (final InterruptedException e) {
-						throw new TechnicalException(e);
-					}
-				}
-			}
-		}).start();
-	}
+    private void addTooltip() {
+        this.searchButton.setTooltip(new Tooltip("Rechercher des épisodes à télécharger."));
+        this.clearButton.setTooltip(new Tooltip("Vider la liste des téléchargements terminés."));
+        this.retryExportButton.setTooltip(new Tooltip("Retenter les exports précédemment échoués."));
+        this.downloadDirButton.setTooltip(new Tooltip("Ouvrir le répertoire de téléchargement."));
+        this.indexButton.setTooltip(
+                new Tooltip("Ouvrir le répertoire contenant les index des épisodes marqués comme déjà téléchargés."));
+        this.errorBUtton.setTooltip(new Tooltip(
+                "Ouvrir le fichier contenant les téléchargements notés en erreur qui ne seront pas retentés."));
+    }
 
-	private void addTooltip() {
-		this.searchButton.setTooltip(new Tooltip(
-				"Rechercher des épisodes à télécharger."));
-		this.clearButton.setTooltip(new Tooltip(
-				"Vider la liste des téléchargements terminés."));
-		this.retryExportButton.setTooltip(new Tooltip(
-				"Retenter les exports précédemment échoués."));
-		this.downloadDirButton.setTooltip(new Tooltip(
-				"Ouvrir le répertoire de téléchargement."));
-		this.indexButton
-				.setTooltip(new Tooltip(
-						"Ouvrir le répertoire contenant les index des épisodes marqués comme déjà téléchargés."));
-		this.errorBUtton
-				.setTooltip(new Tooltip(
-						"Ouvrir le fichier contenant les téléchargements notés en erreur qui ne seront pas retentés."));
-	}
+    private void addFilesAndFoldersActions() {
+        downloadDirButton.setOnAction(new EventHandler<ActionEvent>() {
 
-	private void addFilesAndFoldersActions() {
-		downloadDirButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                getController().openDownloadDir();
+            }
+        });
 
-			@Override
-			public void handle(ActionEvent event) {
-				getController().openDownloadDir();
-			}
-		});
+        indexButton.setOnAction(new EventHandler<ActionEvent>() {
 
-		indexButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                getController().openIndexDir();
+            }
+        });
 
-			@Override
-			public void handle(ActionEvent event) {
-				getController().openIndexDir();
-			}
-		});
+        errorBUtton.setOnAction(new EventHandler<ActionEvent>() {
 
-		errorBUtton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                getController().openErrorFile();
+            }
+        });
+    }
 
-			@Override
-			public void handle(ActionEvent event) {
-				getController().openErrorFile();
-			}
-		});
-	}
+    private void addExportActions() {
+        retryExportButton.setOnAction(new EventHandler<ActionEvent>() {
 
-	private void addExportActions() {
-		retryExportButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                getController().reDoExport();
+            }
+        });
+        retryExportButton.setVisible(getController().hasExportToResume());
 
-			@Override
-			public void handle(ActionEvent event) {
-				getController().reDoExport();
-			}
-		});
-		retryExportButton.setVisible(getController().hasExportToResume());
+        // clearExportButton.setOnAction(new EventHandler<ActionEvent>() {
+        //
+        // @Override
+        // public void handle(ActionEvent event) {
+        // getController().clearExport();
+        // }
+        // });
+        // clearExportButton.setVisible(false);
+    }
 
-		// clearExportButton.setOnAction(new EventHandler<ActionEvent>() {
-		//
-		// @Override
-		// public void handle(ActionEvent event) {
-		// getController().clearExport();
-		// }
-		// });
-		// clearExportButton.setVisible(false);
-	}
+    private void addDownloadActions() {
+        searchButton.setOnAction(new EventHandler<ActionEvent>() {
 
-	private void addDownloadActions() {
-		searchButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                new Thread(new Runnable() {
 
-			@Override
-			public void handle(ActionEvent event) {
-				new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                getController().start();
+                            }
+                        })
+                        .run();
+            }
+        });
 
-					@Override
-					public void run() {
-						getController().start();
-					}
+        clearButton.setOnAction(new EventHandler<ActionEvent>() {
 
-				}).run();
-			}
-		});
+            @Override
+            public void handle(ActionEvent event) {
+                getController().clear();
+                updateDownloadPanel();
+            }
+        });
 
-		clearButton.setOnAction(new EventHandler<ActionEvent>() {
+        openLogButton.setOnAction(new EventHandler<ActionEvent>() {
 
-			@Override
-			public void handle(ActionEvent event) {
-				getController().clear();
-				updateDownloadPanel();
-			}
-		});
+            @Override
+            public void handle(ActionEvent event) {
+                getController().openLogFile();
+            }
+        });
+    }
 
-		openLogButton.setOnAction(new EventHandler<ActionEvent>() {
+    private void updateDownloadPanel() {
+        Set<String> existingEpId = new HashSet<>();
+        for (ActionProgress actionProgress : getModel().getProgressionModel().getEpisodeName2ActionProgress()) {
+            if (!downloadTable.getItems().contains(actionProgress)) {
+                downloadTable.getItems().add(actionProgress);
+            } else {
+                etatColumn.buildOrUpdateDownloadBox(actionProgress);
+            }
+            existingEpId.add(actionProgress.getEpisode().getId());
+        }
 
-			@Override
-			public void handle(ActionEvent event) {
-				getController().openLogFile();
-			}
-		});
-	}
+        Iterator<ActionProgress> it = downloadTable.getItems().iterator();
+        while (it.hasNext()) {
+            ActionProgress actionProgress = it.next();
+            if (!existingEpId.contains(actionProgress.getEpisode().getId())) {
+                it.remove();
+            }
+        }
+    }
 
-	private void updateDownloadPanel() {
-		Set<String> existingEpId = new HashSet<>();
-		for (ActionProgress actionProgress : getModel().getProgressionModel()
-				.getEpisodeName2ActionProgress()) {
-			if (!downloadTable.getItems().contains(actionProgress)) {
-				downloadTable.getItems().add(actionProgress);
-			} else {
-				etatColumn.buildOrUpdateDownloadBox(actionProgress);
-			}
-			existingEpId.add(actionProgress.getEpisode().getId());
-		}
+    @Override
+    public void update(final RetrieveEvent event) {
+        getController().update(event);
+        Platform.runLater(new Runnable() {
 
-		Iterator<ActionProgress> it = downloadTable.getItems().iterator();
-		while (it.hasNext()) {
-			ActionProgress actionProgress = it.next();
-			if (!existingEpId.contains(actionProgress.getEpisode().getId())) {
-				it.remove();
-			}
-		}
-	}
+            @Override
+            public void run() {
+                if (event.getState() == EpisodeStateEnum.EXPORT_FAILED) {
+                    retryExportButton.setVisible(true);
+                }
+                updateDownloadPanel();
+            }
+        });
+    }
 
-	@Override
-	public void update(final RetrieveEvent event) {
-		getController().update(event);
-		Platform.runLater(new Runnable() {
+    @Override
+    public void update(UpdatePluginEvent event) {}
 
-			@Override
-			public void run() {
-				if (event.getState() == EpisodeStateEnum.EXPORT_FAILED) {
-					retryExportButton.setVisible(true);
-				}
-				updateDownloadPanel();
-			}
+    @Override
+    public void update(UpdatablePluginEvent event) {}
 
-		});
-	}
+    private int searchCount;
 
-	@Override
-	public void update(UpdatePluginEvent event) {
+    private int searchSize;
 
-	}
+    @Override
+    public void update(final SearchEvent event) {
+        Platform.runLater(new Runnable() {
 
-	@Override
-	public void update(UpdatablePluginEvent event) {
+            @Override
+            public void run() {
+                switch (event.getState()) {
+                    case STARTING:
+                        searchButton.setDisable(true);
+                        searchCount = 0;
+                        searchSize = Integer.parseInt(event.getInfo());
+                        mainProgress.setProgress((double) searchCount / searchSize);
+                        break;
+                    case DONE:
+                        searchCount++;
+                        mainProgress.setProgress((double) searchCount / searchSize);
+                        break;
+                    case ALL_SEARCH_DONE:
+                        searchButton.setDisable(false);
+                        mainProgress.setProgress(1);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
+    }
 
-	}
-
-	private int searchCount;
-
-	private int searchSize;
-
-	@Override
-	public void update(final SearchEvent event) {
-		Platform.runLater(new Runnable() {
-
-			@Override
-			public void run() {
-				switch (event.getState()) {
-				case STARTING:
-					searchButton.setDisable(true);
-					searchCount = 0;
-					searchSize = Integer.parseInt(event.getInfo());
-					mainProgress.setProgress((double) searchCount / searchSize);
-					break;
-				case DONE:
-					searchCount++;
-					mainProgress.setProgress((double) searchCount / searchSize);
-					break;
-				case ALL_SEARCH_DONE:
-					searchButton.setDisable(false);
-					mainProgress.setProgress(1);
-					break;
-				default:
-					break;
-				}
-			}
-
-		});
-	}
-
-	@Override
-	public void update(SearchCategoryEvent event) {
-
-	}
+    @Override
+    public void update(SearchCategoryEvent event) {}
 }

@@ -4,12 +4,11 @@ import com.dabi.habitv.framework.FrameworkConf;
 
 interface WatConf {
 
-	String NAME = "wat";
+    String NAME = "wat";
 
-	String EXTENSION = FrameworkConf.MP4;
+    String EXTENSION = FrameworkConf.MP4;
 
-	String HOME_URL = "http://www.tf1.fr";
+    String HOME_URL = "http://www.tf1.fr";
 
-	String PROGRAMME_URL = "http://www.tf1.fr/programmes-tv";
-
+    String PROGRAMME_URL = "http://www.tf1.fr/programmes-tv";
 }

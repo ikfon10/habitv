@@ -1,15 +1,5 @@
 package com.dabi.habitv.tray.model;
 
-import java.util.Collection;
-import java.util.Map;
-import java.util.Observable;
-import java.util.Set;
-
-import jakarta.xml.bind.JAXBException;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
@@ -25,208 +15,209 @@ import com.dabi.habitv.tray.subscriber.SubscriberAdapter;
 import com.dabi.habitv.tray.subscriber.UpdateSubscriber;
 import com.dabi.habitv.tray.subscriber.UpdateSubscriberAdapter;
 import com.dabi.habitv.utils.DirUtils;
+import jakarta.xml.bind.JAXBException;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Observable;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class HabitTvViewManager extends Observable {
 
-	private static final Logger LOG = LoggerFactory
-			.getLogger(HabitTvViewManager.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HabitTvViewManager.class);
 
-	private final CoreManager coreManager;
+    private final CoreManager coreManager;
 
-	private final UserConfig userConfig;
+    private final UserConfig userConfig;
 
-	private final ProgressionModel progressionModel;
+    private final ProgressionModel progressionModel;
 
-	private Thread demonThread;
+    private Thread demonThread;
 
-	private final GrabConfigDAO grabConfigDAO;
+    private final GrabConfigDAO grabConfigDAO;
 
-	public HabitTvViewManager() {
-		this(XMLUserConfig.initConfig());
-	}
+    public HabitTvViewManager() {
+        this(XMLUserConfig.initConfig());
+    }
 
-	public HabitTvViewManager(UserConfig userConfig) {
-		super();
-		this.userConfig = userConfig;
-		grabConfigDAO = new GrabConfigDAO(DirUtils.getGrabConfigPath());
-		coreManager = new CoreManager(userConfig);
-		progressionModel = new ProgressionModel();
-	}
+    public HabitTvViewManager(UserConfig userConfig) {
+        super();
+        this.userConfig = userConfig;
+        grabConfigDAO = new GrabConfigDAO(DirUtils.getGrabConfigPath());
+        coreManager = new CoreManager(userConfig);
+        progressionModel = new ProgressionModel();
+    }
 
-	public void attach(final CoreSubscriber coreSubscriber) {
-		final SubscriberAdapter subscriberAdapter = new SubscriberAdapter(
-				coreSubscriber);
-		coreManager.getCategoryManager().getSearchCategoryPublisher()
-				.attach(subscriberAdapter.buildSearchCategorySubscriber());
-		coreManager.getEpisodeManager().getRetrievePublisher()
-				.attach(subscriberAdapter.buildRetrieveSubscriber());
-		coreManager.getEpisodeManager().getSearchPublisher()
-				.attach(subscriberAdapter.buildSearchSubscriber());
-		coreManager.getPluginManager().getUpdatePluginPublisher()
-				.attach(subscriberAdapter.buildUpdateSubscriber());
-		coreManager.getPluginManager().getUpdatablePluginPublisher()
-				.attach(subscriberAdapter.buildUpdatablePluginSubscriber());
-	}
+    public void attach(final CoreSubscriber coreSubscriber) {
+        final SubscriberAdapter subscriberAdapter = new SubscriberAdapter(coreSubscriber);
+        coreManager
+                .getCategoryManager()
+                .getSearchCategoryPublisher()
+                .attach(subscriberAdapter.buildSearchCategorySubscriber());
+        coreManager.getEpisodeManager().getRetrievePublisher().attach(subscriberAdapter.buildRetrieveSubscriber());
+        coreManager.getEpisodeManager().getSearchPublisher().attach(subscriberAdapter.buildSearchSubscriber());
+        coreManager.getPluginManager().getUpdatePluginPublisher().attach(subscriberAdapter.buildUpdateSubscriber());
+        coreManager
+                .getPluginManager()
+                .getUpdatablePluginPublisher()
+                .attach(subscriberAdapter.buildUpdatablePluginSubscriber());
+    }
 
-	public void attach(final UpdateSubscriber updateSubscriber) {
-		final UpdateSubscriberAdapter subscriberAdapter = new UpdateSubscriberAdapter(
-				updateSubscriber);
-		coreManager.getPluginManager().getUpdatePluginPublisher()
-				.attach(subscriberAdapter.buildUpdateSubscriber());
-		coreManager.getPluginManager().getUpdatablePluginPublisher()
-				.attach(subscriberAdapter.buildUpdatablePluginSubscriber());
-	}
+    public void attach(final UpdateSubscriber updateSubscriber) {
+        final UpdateSubscriberAdapter subscriberAdapter = new UpdateSubscriberAdapter(updateSubscriber);
+        coreManager.getPluginManager().getUpdatePluginPublisher().attach(subscriberAdapter.buildUpdateSubscriber());
+        coreManager
+                .getPluginManager()
+                .getUpdatablePluginPublisher()
+                .attach(subscriberAdapter.buildUpdatablePluginSubscriber());
+    }
 
-	public ProgressionModel getProgressionModel() {
-		return progressionModel;
-	}
+    public ProgressionModel getProgressionModel() {
+        return progressionModel;
+    }
 
-	public void startDownloadCheckDemon() {
+    public void startDownloadCheckDemon() {
 
-		demonThread = new Thread() {
-			@Override
-			public void run() {
-				boolean interrupted = false;
-				final long confDemonTime;
-				confDemonTime = userConfig.getDemonCheckTime();
-				final long demonTime = confDemonTime * 1000L;
-				boolean still = true;
-				// demon mode
-				while (still) {
-					if (interrupted) {
-						interrupted = false;
-					} else {
-						try {
-							if (grabConfigDAO.exist()) {
-								coreManager.retrieveEpisode(grabConfigDAO
-										.load());
-							} else {
-								grabConfigDAO.saveGrabConfig(findCategories());
-							}
-						} catch (final Exception e) {
-							LOG.error("", e);
-							coreManager
-									.getEpisodeManager()
-									.getSearchPublisher()
-									.addNews(
-											new SearchEvent(
-													SearchStateEnum.ERROR, e));
-							still = false;
-						}
-					}
-					if (still) {
-						try {
-							Thread.sleep(demonTime);
-						} catch (final InterruptedException e) {
-							// may have been interrupted by a manually start
-							interrupted = true;
-						}
-					}
-				}
-			}
+        demonThread = new Thread() {
+            @Override
+            public void run() {
+                boolean interrupted = false;
+                final long confDemonTime;
+                confDemonTime = userConfig.getDemonCheckTime();
+                final long demonTime = confDemonTime * 1000L;
+                boolean still = true;
+                // demon mode
+                while (still) {
+                    if (interrupted) {
+                        interrupted = false;
+                    } else {
+                        try {
+                            if (grabConfigDAO.exist()) {
+                                coreManager.retrieveEpisode(grabConfigDAO.load());
+                            } else {
+                                grabConfigDAO.saveGrabConfig(findCategories());
+                            }
+                        } catch (final Exception e) {
+                            LOG.error("", e);
+                            coreManager
+                                    .getEpisodeManager()
+                                    .getSearchPublisher()
+                                    .addNews(new SearchEvent(SearchStateEnum.ERROR, e));
+                            still = false;
+                        }
+                    }
+                    if (still) {
+                        try {
+                            Thread.sleep(demonTime);
+                        } catch (final InterruptedException e) {
+                            // may have been interrupted by a manually start
+                            interrupted = true;
+                        }
+                    }
+                }
+            }
+        };
 
-		};
+        demonThread.start();
+    }
 
-		demonThread.start();
-	}
+    public void startDownloadCheck() {
 
-	public void startDownloadCheck() {
+        demonThread.interrupt();
+        (new Thread() {
+                    @Override
+                    public void run() {
+                        coreManager.retrieveEpisode(grabConfigDAO.load());
+                    }
+                })
+                .start();
+    }
 
-		demonThread.interrupt();
-		(new Thread() {
-			@Override
-			public void run() {
-				coreManager.retrieveEpisode(grabConfigDAO.load());
-			}
+    public void forceEnd() {
+        coreManager.forceEnd();
+    }
 
-		}).start();
-	}
+    public void clear() {
+        progressionModel.clear();
+    }
 
-	public void forceEnd() {
-		coreManager.forceEnd();
-	}
+    public UserConfig getUserConfig() {
+        return userConfig;
+    }
 
-	public void clear() {
-		progressionModel.clear();
-	}
+    public void updateGrabConfig() {
+        grabConfigDAO.updateGrabConfig(findCategories());
+    }
 
-	public UserConfig getUserConfig() {
-		return userConfig;
-	}
+    public Map<String, CategoryDTO> findCategories() {
+        return coreManager.findCategory();
+    }
 
-	public void updateGrabConfig() {
-		grabConfigDAO.updateGrabConfig(findCategories());
-	}
+    public void reDoExport() {
+        coreManager.reTryExport();
+    }
 
-	public Map<String, CategoryDTO> findCategories() {
-		return coreManager.findCategory();
-	}
+    public boolean hasExportToResume() {
+        return coreManager.hasExportToResume();
+    }
 
-	public void reDoExport() {
-		coreManager.reTryExport();
-	}
+    public void clearExport() {
+        coreManager.clearExport();
+    }
 
-	public boolean hasExportToResume() {
-		return coreManager.hasExportToResume();
-	}
+    public void update() {
+        coreManager.update();
+    }
 
-	public void clearExport() {
-		coreManager.clearExport();
-	}
+    public void cleanCategories() {
+        grabConfigDAO.clean();
+    }
 
-	public void update() {
-		coreManager.update();
-	}
+    public Map<String, CategoryDTO> loadCategories() {
+        buildGrabConfigIfNeeded(); // TODO utiliser ça
+        return grabConfigDAO.load(LoadModeEnum.ALL);
+    }
 
-	public void cleanCategories() {
-		grabConfigDAO.clean();
-	}
+    public void buildGrabConfigIfNeeded() {
+        if (!grabConfigDAO.exist()) {
+            grabConfigDAO.saveGrabConfig(coreManager.findCategory());
+        }
+    }
 
-	public Map<String, CategoryDTO> loadCategories() {
-		buildGrabConfigIfNeeded(); // TODO utiliser ça
-		return grabConfigDAO.load(LoadModeEnum.ALL);
-	}
+    public void updateGrabconfig(Map<String, CategoryDTO> channel2Categories) {
+        grabConfigDAO.updateGrabConfig(channel2Categories);
+    }
 
-	public void buildGrabConfigIfNeeded() {
-		if (!grabConfigDAO.exist()) {
-			grabConfigDAO.saveGrabConfig(coreManager.findCategory());
-		}
-	}
+    public void saveGrabConfig(Map<String, CategoryDTO> channel2Categories) {
+        grabConfigDAO.saveGrabConfig(channel2Categories);
+    }
 
-	public void updateGrabconfig(Map<String, CategoryDTO> channel2Categories) {
-		grabConfigDAO.updateGrabConfig(channel2Categories);
-	}
+    public void saveConfig(UserConfig userConfig) {
+        try {
+            XMLUserConfig.saveConfig(userConfig);
+        } catch (JAXBException e) {
+            throw new TechnicalException(e);
+        }
+    }
 
-	public void saveGrabConfig(Map<String, CategoryDTO> channel2Categories) {
-		grabConfigDAO.saveGrabConfig(channel2Categories);
-	}
+    public void setDownloaded(EpisodeDTO episode) {
+        coreManager.setDownloaded(episode);
+    }
 
-	public void saveConfig(UserConfig userConfig) {
-		try {
-			XMLUserConfig.saveConfig(userConfig);
-		} catch (JAXBException e) {
-			throw new TechnicalException(e);
-		}
-	}
+    public void restart(EpisodeDTO episode, boolean exportOnly) {
+        coreManager.restart(episode, exportOnly);
+    }
 
-	public void setDownloaded(EpisodeDTO episode) {
-		coreManager.setDownloaded(episode);
-	}
+    public Collection<EpisodeDTO> findEpisodeByCategory(CategoryDTO category) {
+        return coreManager.findEpisodeByCategory(category);
+    }
 
-	public void restart(EpisodeDTO episode, boolean exportOnly) {
-		coreManager.restart(episode, exportOnly);
-	}
+    public Set<String> findDownloadedEpisodes(CategoryDTO category) {
+        return coreManager.findDownloadedEpisodes(category);
+    }
 
-	public Collection<EpisodeDTO> findEpisodeByCategory(CategoryDTO category) {
-		return coreManager.findEpisodeByCategory(category);
-	}
-
-	public Set<String> findDownloadedEpisodes(CategoryDTO category) {
-		return coreManager.findDownloadedEpisodes(category);
-	}
-
-	public void cancel(EpisodeDTO episode) {
-		coreManager.cancel(episode);
-	}
-
+    public void cancel(EpisodeDTO episode) {
+        coreManager.cancel(episode);
+    }
 }
