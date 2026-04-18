@@ -10,10 +10,6 @@
 	<name>pluzz</name>
 	<version>4.1.1-SNAPSHOT</version>
 	
-	<scm>
-        <connection>scm:svn:http://subversion.assembla.com/svn/habitv/trunk/plugins/pluzz</connection>
-        <developerConnection>scm:svn:http://subversion.assembla.com/svn/habitv/trunk/plugins/pluzz</developerConnection>
-    </scm>
 	
 	<dependencies>
 		<dependency>

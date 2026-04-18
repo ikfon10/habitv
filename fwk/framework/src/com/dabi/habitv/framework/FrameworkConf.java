@@ -18,7 +18,7 @@ public interface FrameworkConf {
 
 	Integer TIME_OUT_MS = 30000;
 
-	String UPDATE_URL = "http://dabiboo.free.fr/repository";
+	String UPDATE_URL = "https://github.com/Mika3578/habitv/releases/latest/download";
 
 	String GROUP_ID = "com.dabi.habitv";
 

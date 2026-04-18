@@ -11,11 +11,9 @@ import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.dto.ProxyDTO;
 import com.dabi.habitv.api.plugin.dto.ProxyDTO.ProtocolEnum;
-import com.dabi.habitv.core.config.HabitTvConf;
 import com.dabi.habitv.core.config.UserConfig;
 import com.dabi.habitv.core.token.TokenReplacer;
 import com.dabi.habitv.framework.FWKProperties;
-import com.dabi.habitv.framework.plugin.utils.RetrieverUtils;
 import com.dabi.habitv.utils.DirUtils;
 
 public final class CoreManager {
@@ -31,7 +29,6 @@ public final class CoreManager {
 	private final PluginManager pluginManager;
 
 	public CoreManager(final UserConfig config) {
-		stat();
 		LOG.info("habitv version " + FWKProperties.getVersion());
 		taskName2PoolSizeMap = config.getTaskDefinition();
 		TokenReplacer.setCutSize(config.getFileNameCutSize());
@@ -41,17 +38,6 @@ public final class CoreManager {
 		categoryManager = new CategoryManager(pluginManager.getProvidersHolder(), taskName2PoolSizeMap);
 
 		setProxy(config);
-	}
-
-	private void stat() {
-		new Thread() {
-
-			@Override
-			public void run() {
-				RetrieverUtils.getUrlContent(HabitTvConf.STAT_URL, null);
-			}
-
-		}.start();
 	}
 
 	private void setProxy(final UserConfig config) {

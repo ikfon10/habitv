@@ -11,10 +11,8 @@ public interface HabitTvConf {
 
 	String OLD_CONF_FILE = "config.xml";
 
-	String CONF_FILE = "configuration.xml";	
+	String CONF_FILE = "configuration.xml";
 
-	String STAT_URL = "http://dabiboo.free.fr/cpt.php";
-	
-	String LOG_FILE = "habiTv.log"; 
+	String LOG_FILE = "habiTv.log";
 
 }
