@@ -1,0 +1,16 @@
+{
+  "name": "habiTv",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "features": {},
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "java.import.maven.enabled": true
+      },
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  },
+  "postCreateCommand": "chmod +x mvnw && ./mvnw -q -version"
+}

@@ -16,6 +16,8 @@ Plugin discovery is done via a custom JAR loader. Runtime communication uses a P
 ## Build
 
 - **Java 21 LTS** (Zulu tested, any 21+ JDK works), **Maven 3.9+**
+- **Maven Wrapper**: `./mvnw` (Linux/macOS) or `mvnw.cmd` (Windows) pins Maven **3.9.9** for reproducible builds
+- Optional [`justfile`](justfile) recipes (`just verify`, …) wrap the wrapper
 - `mvn -U clean verify` - full build + unit tests
 - Integration tests are tagged `@Tag("integration")` and run only in the `integration` profile (they require network access)
 - `mvn -pl application/habiTv-package package` - build the jpackage bundle (Windows/Linux/macOS)
