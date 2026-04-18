@@ -24,6 +24,9 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  MAVEN_OPTS: "-Xms256m -Xmx1g -Dfile.encoding=UTF-8"
+
 jobs:
   build:
     name: JDK 21 / ${{ matrix.os }}
@@ -44,23 +47,19 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Show Maven version (bash)
+      # Plugin-level tests hit live broadcaster sites; core/unit tests are
+      # exercised in the dedicated "unit-tests" job below.
+      - name: Build + package (Linux / macOS)
         if: runner.os != 'Windows'
-        run: ./mvnw --version
+        shell: bash
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -ntp -U -DskipTests clean verify
 
-      - name: Show Maven version (Windows)
+      - name: Build + package (Windows)
         if: runner.os == 'Windows'
-        run: .\mvnw.cmd --version
-
-      # Skip plugin-level tests that hit live broadcaster sites.
-      # Core/unit tests are exercised in the "unit-tests" job below.
-      - name: Verify compile + package (bash)
-        if: runner.os != 'Windows'
-        run: ./mvnw -B -ntp -U -DskipTests clean verify
-
-      - name: Verify compile + package (Windows)
-        if: runner.os == 'Windows'
-        run: .\mvnw.cmd -B -ntp -U "-DskipTests" clean verify
+        shell: cmd
+        run: mvnw.cmd -B -ntp -U -DskipTests clean verify
 
   unit-tests:
     name: Unit tests (core, framework)
@@ -77,13 +76,18 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Install parent + modules (no tests)
-        run: ./mvnw -B -ntp -U -DskipTests install
+      - name: Install reactor (no tests)
+        shell: bash
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -ntp -U -DskipTests install
 
       - name: Test fwk/framework
+        shell: bash
         run: ./mvnw -B -ntp -pl fwk/framework -am test
 
       - name: Test application/core
+        shell: bash
         run: ./mvnw -B -ntp -pl application/core -am test
 
       - name: Upload Surefire reports
