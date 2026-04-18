@@ -35,7 +35,9 @@ public class JarUpdater extends Updater {
 
     @Override
     protected String getCurrentVersion(final File currentFile) {
-        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(currentFile)); ) {
+        final File base = new File(getFolderToUpdate());
+        final File safe = Updater.ensureInside(base, currentFile);
+        try (JarInputStream jarStream = new JarInputStream(new FileInputStream(safe))) {
             final Manifest mf = jarStream.getManifest();
             return (String) mf.getMainAttributes().get(Attributes.Name.IMPLEMENTATION_VERSION);
         } catch (final IOException e) {

@@ -16,6 +16,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **CodeQL fixes for 10 high-severity alerts on PR #21**:
+  - **Zip Slip (CWE-22) in `ZipUtils`**: rewrote `unZipIt` to canonicalize each
+    entry path and reject anything that resolves outside the destination
+    folder. Extraction now uses try-with-resources, SLF4J logging, and a
+    dedicated `TechnicalException` wrapper instead of
+    `System.out`/`printStackTrace`.
+  - **Uncontrolled path traversal (CWE-22) in `Updater`** (7 annotated
+    locations): all file operations in `update(...)`, `updateFile(File,
+    File)`, and `downloadFile(...)` now go through
+    `Updater.ensureInside(base, candidate)` which canonicalizes both paths
+    and refuses anything outside the configured update folder. Artifact
+    names are validated against `[A-Za-z0-9._-]+` up front.
+  - **URL scheme pinning**: `Updater.downloadFile` now only accepts
+    `https://` and `file://` URLs (was: whatever `new URL(String)` would
+    parse).
+  - **Path traversal in `JarUpdater.getCurrentVersion`**: reads go through
+    `Updater.ensureInside`.
+  - **ReDoS (CWE-1333) in `SFRPluginManager`**: regex
+    `"var url = \"(.*)\";"` replaced with the non-backtracking
+    `"var url = \"([^\"]*)\";"`.
 - **Dependency bumps per Snyk advisory** (PR #21, 5 new issues):
   - **Jackson** `2.17.2` → **`2.21.2`** — fixes
     [SNYK-JAVA-COMFASTERXMLJACKSONCORE-15365924](https://security.snyk.io/vuln/SNYK-JAVA-COMFASTERXMLJACKSONCORE-15365924)

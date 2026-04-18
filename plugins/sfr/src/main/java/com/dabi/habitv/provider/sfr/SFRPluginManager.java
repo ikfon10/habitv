@@ -90,7 +90,9 @@ public class SFRPluginManager extends BasePluginWithProxy implements PluginProvi
         return DownloadUtils.download(DownloadParamDTO.buildDownloadParam(downloadParam, videoUrl), downloaders);
     }
 
-    private static final Pattern URL_PATTERN = Pattern.compile("var url = \"(.*)\";");
+    // Non-backtracking pattern (no greedy ".*"): fixed literal prefix followed by a non-quote
+    // character class. Defends against CWE-1333 ReDoS on attacker-controlled HTML payloads.
+    private static final Pattern URL_PATTERN = Pattern.compile("var url = \"([^\"]*)\";");
 
     private String findDownloadlink(String url) {
         String content = getUrlContent(url);
