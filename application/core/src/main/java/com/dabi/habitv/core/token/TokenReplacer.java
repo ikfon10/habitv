@@ -137,7 +137,7 @@ public final class TokenReplacer {
 	}
 
 	public static String replaceAll(final String input, final EpisodeDTO episode) {
-		LOG.debug(input);
+		LOG.debug("{}", input);
 		final StringBuilder ret = new StringBuilder(input);
 		for (final Entry<String, Replacer> toReplace : REF2REPLACER.entrySet()) {
 			LOG.debug(toReplace.getKey());

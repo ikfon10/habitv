@@ -34,7 +34,7 @@ public class FFMPEGCmdExecutor extends CmdExecutor {
 
 	@Override
 	protected String handleProgression(final String line) {
-		LOG.debug(line);
+		LOG.debug("{}", line);
 		if (duration == null) {
 			duration = findDuration(line);
 		}

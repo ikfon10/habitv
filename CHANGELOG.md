@@ -32,7 +32,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dependencies**: centralized bumps in parent `dependencyManagement` (Jackson
   2.17, Guava 33, jsoup 1.17, JUnit 4.13, commons-cli 1.9, etc.).
 - **POM hygiene**: child modules reference parent **`4.1.0-SNAPSHOT`**; fixed
-  `framework` module version typo (`SNASPHOT` → `SNAPSHOT`).
+  `framework` module version typo (`SNASPHOT` → `SNAPSHOT`); every
+  `fwk/*` and `plugins/*` module now uses an explicit
+  `<relativePath>../../pom.xml</relativePath>` and inherits directly from
+  `com.dabi.habitv:parent` (plus `adobeHDS` realigned from `plugins`);
+  all plugin versions unified to `4.1.0-SNAPSHOT` so parent-managed
+  `${project.version}` resolves `api`/`framework`/`plugin-tester` from the
+  reactor on any environment (including CI without access to
+  `maven.pkg.github.com`).
+- **SLF4J ergonomics**: fixed `LOG.xxx(obj)` call sites that no longer
+  compile with SLF4J (must use `"{}"` pattern).
 
 ### Added
 

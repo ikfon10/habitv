@@ -23,7 +23,7 @@ public class ExecutorFailedException extends RuntimeException {
 		this.cmd = cmd;
 		this.lastLine = lastLine;
 		LOG.error("Cmd was " + cmd);
-		LOG.error(fullOuput);
+		LOG.error("{}", fullOuput);
 	}
 
 	public String getFullOuput() {

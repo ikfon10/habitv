@@ -5,6 +5,7 @@
 		<groupId>com.dabi.habitv</groupId>
 		<artifactId>parent</artifactId>
 		<version>4.1.0-SNAPSHOT</version>
+		<relativePath>../../pom.xml</relativePath>
 	</parent>
 	<artifactId>RSS</artifactId>
 	<name>RSS</name>
@@ -15,7 +16,6 @@
 		<dependency>
 			<groupId>com.dabi.habitv</groupId>
 			<artifactId>plugin-tester</artifactId>
-			<version>4.1.0-SNAPSHOT</version>
 			<scope>test</scope>
 		</dependency>	
 		<dependency>

@@ -196,7 +196,7 @@ public class CmdExecutor implements ProcessHolder {
 							String newProgression = handleProgression(line);
 							if (newProgression != null) {
 								progression = newProgression;
-								LOG.debug(line);
+								LOG.debug("{}", line);
 								final long now = System.currentTimeMillis();
 								if (progression != null && (now - lastTime) > FrameworkConf.TIME_BETWEEN_LOG) {
 									hungThread = isHungProcess(lastHandledLine, progression, now, lastTime, maxHungTime);

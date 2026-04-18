@@ -22,7 +22,7 @@ public class CanalPlusPluginManagerTest extends BasePluginProviderTester{
 	public final void specificFindEpCanal() throws DownloadFailedException {
 		Set<EpisodeDTO> ep = new CanalPlusPluginManager().findEpisode(
 		        new CategoryDTO("c+", "Football", "http://service.mycanal.fr/page/0e269fd07e3e10af4099b87b77825782/4086.json?cache=300000", "mp4"));
-		LOG.error(ep);
+		LOG.error("{}", ep);
 	}
 
 }

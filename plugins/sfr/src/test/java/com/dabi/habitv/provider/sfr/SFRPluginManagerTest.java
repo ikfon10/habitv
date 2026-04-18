@@ -22,6 +22,6 @@ public class SFRPluginManagerTest extends BasePluginProviderTester {
 
 		ep = new SFRPluginManager().findEpisode(new CategoryDTO("sfr+", "Premier League",
 				"footballpremierleague", "mp4"));
-		LOG.error(ep);
+		LOG.error("{}", ep);
 	}
 }
