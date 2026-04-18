@@ -5,9 +5,10 @@ import java.util.Map;
 import java.util.Observable;
 import java.util.Set;
 
-import javax.xml.bind.JAXBException;
+import jakarta.xml.bind.JAXBException;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
@@ -27,7 +28,7 @@ import com.dabi.habitv.utils.DirUtils;
 
 public class HabitTvViewManager extends Observable {
 
-	private static final Logger LOG = Logger
+	private static final Logger LOG = LoggerFactory
 			.getLogger(HabitTvViewManager.class);
 
 	private final CoreManager coreManager;

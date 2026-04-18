@@ -4,13 +4,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.framework.plugin.utils.CmdExecutor;
 
 public class FFMPEGCmdExecutor extends CmdExecutor {
 
-	private static final Logger LOG = Logger.getLogger(FFMPEGCmdExecutor.class);
+	private static final Logger LOG = LoggerFactory.getLogger(FFMPEGCmdExecutor.class);
 
 	private static final Pattern PERCENTAGE_PATTERN = Pattern
 			.compile(".*\\((\\d+\\.+\\d+)%\\).*");

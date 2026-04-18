@@ -1,6 +1,7 @@
 package com.dabi.habitv.plugintester;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.api.PluginDownloaderInterface;
 import com.dabi.habitv.api.plugin.dto.DownloadParamDTO;
@@ -10,7 +11,7 @@ import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 
 public class MockDownloader implements PluginDownloaderInterface {
 
-	private static final Logger LOG = Logger.getLogger(MockDownloader.class);
+	private static final Logger LOG = LoggerFactory.getLogger(MockDownloader.class);
 
 	@Override
 	public String getName() {

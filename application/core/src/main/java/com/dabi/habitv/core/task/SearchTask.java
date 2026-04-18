@@ -3,7 +3,8 @@ package com.dabi.habitv.core.task;
 import java.util.Collection;
 import java.util.Set;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.api.PluginProviderInterface;
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
@@ -34,7 +35,7 @@ public class SearchTask extends AbstractTask<Object> {
 
 	private final ExporterPluginHolder exporter;
 
-	private static final Logger LOG = Logger.getLogger(SearchTask.class);
+	private static final Logger LOG = LoggerFactory.getLogger(SearchTask.class);
 
 	public SearchTask(final PluginProviderInterface provider, final Set<CategoryDTO> categoryDTOs, final TaskAdder taskAdder,
 			final Publisher<SearchEvent> searchPublisher, final Publisher<RetreiveEvent> retreivePublisher,

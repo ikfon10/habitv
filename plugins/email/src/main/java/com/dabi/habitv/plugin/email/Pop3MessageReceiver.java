@@ -21,7 +21,8 @@ import javax.mail.URLName;
 import javax.mail.internet.ContentType;
 import javax.mail.internet.ParseException;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.google.common.base.Joiner;
@@ -29,7 +30,7 @@ import com.sun.mail.pop3.POP3SSLStore;
 
 public class Pop3MessageReceiver implements MessageReceiver {
 
-	private final Logger logguer = Logger.getLogger(this.getClass().getName());
+	private final Logger logguer = LoggerFactory.getLogger(this.getClass().getName());
 
 	private String host;
 	private String port;

@@ -10,7 +10,8 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.api.PluginDownloaderInterface;
 import com.dabi.habitv.api.plugin.api.PluginProviderInterface;
@@ -30,7 +31,7 @@ import com.dabi.habitv.framework.plugin.utils.RetrieverUtils;
 public class FilePluginManager extends BasePluginWithProxy implements
 		PluginProviderInterface, PluginDownloaderInterface {
 
-	private static final Logger LOG = Logger.getLogger(FilePluginManager.class);
+	private static final Logger LOG = LoggerFactory.getLogger(FilePluginManager.class);
 
 	@Override
 	public Set<EpisodeDTO> findEpisode(final CategoryDTO category) {

@@ -1,6 +1,7 @@
 package com.dabi.habitv.tray.controller;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
@@ -14,7 +15,7 @@ import com.dabi.habitv.tray.subscriber.CoreSubscriber;
 
 public class TrayController implements CoreSubscriber {
 
-	private static final Logger LOG = Logger.getLogger(TrayController.class);
+	private static final Logger LOG = LoggerFactory.getLogger(TrayController.class);
 
 	private final HabitTvViewManager manager;
 

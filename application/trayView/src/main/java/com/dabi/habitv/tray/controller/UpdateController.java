@@ -5,7 +5,8 @@ import javafx.concurrent.Task;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent.UpdatablePluginStateEnum;
@@ -31,7 +32,7 @@ public class UpdateController {
 
 	private HabitvViewMain habitvViewMain;
 	
-	private static final Logger LOG = Logger.getLogger(UpdateController.class);
+	private static final Logger LOG = LoggerFactory.getLogger(UpdateController.class);
 
 	public UpdateController(HabiTvSplashScreen taskBasedSplash) {
 		this.taskBasedSplash = taskBasedSplash;

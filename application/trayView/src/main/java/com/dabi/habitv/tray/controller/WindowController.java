@@ -23,7 +23,8 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
@@ -37,7 +38,7 @@ import com.dabi.habitv.tray.view.HabiTvTrayView;
 
 public class WindowController {
 
-	private static final Logger LOG = Logger.getLogger(WindowController.class);
+	private static final Logger LOG = LoggerFactory.getLogger(WindowController.class);
 
 	/*
 	 * DL

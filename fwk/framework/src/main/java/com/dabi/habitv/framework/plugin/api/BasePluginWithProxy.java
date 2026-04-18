@@ -4,7 +4,8 @@ import java.io.InputStream;
 import java.net.Proxy;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.api.PluginWithProxyInterface;
 import com.dabi.habitv.api.plugin.dto.ProxyDTO;
@@ -16,7 +17,7 @@ import com.dabi.habitv.framework.plugin.utils.RetrieverUtils;
  */
 public abstract class BasePluginWithProxy implements PluginWithProxyInterface {
 
-	private final Logger logguer = Logger.getLogger(this.getClass().getName());
+	private final Logger logguer = LoggerFactory.getLogger(this.getClass().getName());
 
 	private Map<ProtocolEnum, ProxyDTO> protocol2proxy;
 

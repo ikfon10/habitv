@@ -6,7 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.api.PluginProviderInterface;
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
@@ -30,7 +31,7 @@ public class CategoryManager extends AbstractManager {
 
 	private final Publisher<SearchCategoryEvent> searchCategoryPublisher;
 
-	private static final Logger LOG = Logger.getLogger(CategoryManager.class);
+	private static final Logger LOG = LoggerFactory.getLogger(CategoryManager.class);
 
 	CategoryManager(final ProviderPluginHolder providerPluginHolder,
 			final Map<String, Integer> taskName2PoolSize) {

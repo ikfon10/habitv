@@ -27,7 +27,8 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.tray.controller.UpdateController;
@@ -123,7 +124,7 @@ public class HabiTvSplashScreen {
 	}
 
 	private static boolean lockInstance(final String lockFile) {
-		final Logger log = Logger.getLogger(HabiTvSplashScreen.class);
+		final Logger log = LoggerFactory.getLogger(HabiTvSplashScreen.class);
 		try {
 			final File file = new File(lockFile);
 			final RandomAccessFile randomAccessFile = new RandomAccessFile(

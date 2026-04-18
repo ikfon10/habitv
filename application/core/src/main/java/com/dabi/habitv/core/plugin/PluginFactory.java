@@ -5,7 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.api.PluginBaseInterface;
 
@@ -14,7 +15,7 @@ public final class PluginFactory {
 	private final String pluginDir;
 	private List<? extends PluginBaseInterface> plugins;
 
-	private static final Logger LOG = Logger.getLogger(PluginFactory.class);
+	private static final Logger LOG = LoggerFactory.getLogger(PluginFactory.class);
 
 	public PluginFactory(final String pluginDir) {
 		this.pluginDir = pluginDir;

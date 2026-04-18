@@ -14,7 +14,8 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
@@ -24,7 +25,7 @@ import com.dabi.habitv.utils.FileUtils;
 
 public class DownloadedDAO {
 
-	private static final Logger LOG = Logger.getLogger(DownloadedDAO.class);
+	private static final Logger LOG = LoggerFactory.getLogger(DownloadedDAO.class);
 
 	private final String indexDir;
 

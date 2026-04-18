@@ -1,6 +1,7 @@
 package com.dabi.habitv.core.updater;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
@@ -12,7 +13,7 @@ import com.dabi.habitv.framework.plugin.utils.update.Updater;
 
 public class UpdateManager {
 
-	private static final Logger LOG = Logger.getLogger(UpdateManager.class);
+	private static final Logger LOG = LoggerFactory.getLogger(UpdateManager.class);
 
 	private final String site;
 

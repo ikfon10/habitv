@@ -7,11 +7,12 @@ import javax.mail.BodyPart;
 import javax.mail.MessagingException;
 import javax.mail.Multipart;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class EmailUtils {
 
-	private static final Logger LOG = Logger.getLogger(EmailUtils.class.getName());
+	private static final Logger LOG = LoggerFactory.getLogger(EmailUtils.class.getName());
 	
 	public static String readMultipart(Multipart multipart) throws MessagingException, IOException {
 		for (int j = 0; j < multipart.getCount(); j++) {

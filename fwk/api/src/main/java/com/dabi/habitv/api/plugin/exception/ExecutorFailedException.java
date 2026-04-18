@@ -1,10 +1,11 @@
 package com.dabi.habitv.api.plugin.exception;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ExecutorFailedException extends RuntimeException {
 
-	protected static final Logger LOG = Logger
+	protected static final Logger LOG = LoggerFactory
 			.getLogger(ExecutorFailedException.class);
 
 	private static final long serialVersionUID = -3244886187302237470L;

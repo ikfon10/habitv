@@ -12,14 +12,15 @@ import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.utils.FileUtils;
 
 public final class TokenReplacer {
 
-	private static final Logger LOG = Logger.getLogger(TokenReplacer.class);
+	private static final Logger LOG = LoggerFactory.getLogger(TokenReplacer.class);
 
 	private static final Map<String, Replacer> REF2REPLACER = new HashMap<>();
 

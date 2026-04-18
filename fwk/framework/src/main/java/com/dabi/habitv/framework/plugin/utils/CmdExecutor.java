@@ -5,7 +5,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.exception.ExecutorFailedException;
 import com.dabi.habitv.api.plugin.exception.ExecutorStoppedException;
@@ -16,7 +17,7 @@ import com.dabi.habitv.framework.plugin.exception.HungProcessException;
 
 public class CmdExecutor implements ProcessHolder {
 
-	private static final Logger LOG = Logger.getLogger(CmdExecutor.class);
+	private static final Logger LOG = LoggerFactory.getLogger(CmdExecutor.class);
 
 	protected static final int PERCENTAGE = 100;
 

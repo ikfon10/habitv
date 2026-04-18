@@ -4,13 +4,14 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 
 abstract class AbstractTask<R> implements Callable<R> {
 
-	protected static final Logger LOG = Logger.getLogger(AbstractTask.class);
+	protected static final Logger LOG = LoggerFactory.getLogger(AbstractTask.class);
 
 	private String category = null;
 

@@ -12,7 +12,8 @@ import javafx.event.EventHandler;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent.UpdatablePluginStateEnum;
@@ -25,7 +26,7 @@ import com.dabi.habitv.tray.subscriber.CoreSubscriber;
 
 public final class HabiTvTrayView implements CoreSubscriber {
 
-	private static final Logger LOG = Logger.getLogger(HabiTvTrayView.class);
+	private static final Logger LOG = LoggerFactory.getLogger(HabiTvTrayView.class);
 
 	private final ViewController controller;
 

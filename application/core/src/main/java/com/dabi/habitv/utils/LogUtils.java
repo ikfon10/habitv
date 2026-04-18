@@ -2,27 +2,36 @@ package com.dabi.habitv.utils;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Properties;
 
-import org.apache.log4j.LogManager;
-import org.apache.log4j.PropertyConfigurator;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 
-public class LogUtils {
+import ch.qos.logback.classic.LoggerContext;
+import ch.qos.logback.classic.joran.JoranConfigurator;
+import ch.qos.logback.core.joran.spi.JoranException;
+
+/**
+ * Reloads Logback using {@code logback.xml}, injecting the log file path from {@link DirUtils}.
+ */
+public final class LogUtils {
+
+	private LogUtils() {
+	}
 
 	public static void updateLog4jConfiguration() {
-		Properties props = new Properties();
-		try {
-			InputStream configStream = ClassLoader.getSystemClassLoader()
-					.getResourceAsStream("log4j.properties");
-			props.load(configStream);
-			configStream.close();
-		} catch (IOException e) {
+		LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
+		context.putProperty("LOG_FILE", DirUtils.getLogFileSlash());
+		JoranConfigurator configurator = new JoranConfigurator();
+		configurator.setContext(context);
+		context.reset();
+		try (InputStream in = ClassLoader.getSystemClassLoader().getResourceAsStream("logback.xml")) {
+			if (in == null) {
+				throw new TechnicalException(new IllegalStateException("logback.xml missing from classpath"));
+			}
+			configurator.doConfigure(in);
+		} catch (JoranException | IOException e) {
 			throw new TechnicalException(e);
 		}
-		props.setProperty("log4j.appender.file.File", DirUtils.getLogFileSlash());
-		LogManager.resetConfiguration();
-		PropertyConfigurator.configure(props);
 	}
 }

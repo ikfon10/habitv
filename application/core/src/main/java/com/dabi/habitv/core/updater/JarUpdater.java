@@ -7,7 +7,8 @@ import java.util.jar.Attributes;
 import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.api.plugin.pub.Publisher;
@@ -20,7 +21,7 @@ public class JarUpdater extends Updater {
 
 	private static final String JAR = "jar";
 
-	private static final Logger LOG = Logger.getLogger(JarUpdater.class);
+	private static final Logger LOG = LoggerFactory.getLogger(JarUpdater.class);
 
 	private final Publisher<UpdatePluginEvent> updatePublisher;
 

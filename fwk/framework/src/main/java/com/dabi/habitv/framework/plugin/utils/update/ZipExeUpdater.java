@@ -4,7 +4,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.api.UpdatablePluginInterface;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
@@ -18,7 +19,7 @@ import com.dabi.habitv.framework.plugin.utils.update.FindArtifactUtils.ArtifactV
 
 public class ZipExeUpdater extends Updater {
 
-	private static final Logger LOG = Logger.getLogger(ZipExeUpdater.class);
+	private static final Logger LOG = LoggerFactory.getLogger(ZipExeUpdater.class);
 
 	private final Publisher<UpdatablePluginEvent> updatePublisher;
 

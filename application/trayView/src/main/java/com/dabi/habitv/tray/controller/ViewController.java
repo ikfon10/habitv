@@ -10,7 +10,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javafx.application.Platform;
 import javafx.event.EventHandler;
@@ -37,7 +38,7 @@ import com.dabi.habitv.utils.DirUtils;
 
 public class ViewController implements CoreSubscriber {
 
-	private static final Logger LOG = Logger.getLogger(ViewController.class);
+	private static final Logger LOG = LoggerFactory.getLogger(ViewController.class);
 
 	private final HabitTvViewManager habitvViewManager;
 	private Stage primaryStage;

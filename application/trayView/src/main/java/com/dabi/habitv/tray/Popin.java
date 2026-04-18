@@ -2,7 +2,8 @@ package com.dabi.habitv.tray;
 
 import java.io.IOException;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -19,7 +20,7 @@ import com.dabi.habitv.tray.controller.TrayController;
 
 public class Popin extends Application {
 
-	private static final Logger LOG = Logger.getLogger(TrayController.class);
+	private static final Logger LOG = LoggerFactory.getLogger(TrayController.class);
 
 	private PopinController controller = new PopinController();
 

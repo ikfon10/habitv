@@ -11,7 +11,8 @@ import java.util.Random;
 import java.util.Set;
 
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -30,7 +31,7 @@ import com.dabi.habitv.framework.FrameworkConf;
 public class BasePluginProviderTester {
 
 	protected static final String TEST_FILE = "testFile.txt";
-	protected static final Logger LOG = Logger.getLogger(BasePluginProviderTester.class);
+	protected static final Logger LOG = LoggerFactory.getLogger(BasePluginProviderTester.class);
 	private static final int MAX_ATTEMPTS = 10;
 	private DownloaderPluginHolder downloaders;
 
@@ -117,7 +118,7 @@ public class BasePluginProviderTester {
 		assertTrue("categorie liste vide ", !categories.isEmpty());
 		for (final CategoryDTO categoryDTO : categories) {
 			if (categoryDTO.getName().isEmpty() || categoryDTO.getId().isEmpty()) {
-				LOG.error(categoryDTO);
+				LOG.error("{}", categoryDTO);
 				Assert.fail("category incorrect : " + categoryDTO);
 			}
 		}

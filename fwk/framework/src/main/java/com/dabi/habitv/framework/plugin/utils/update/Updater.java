@@ -10,7 +10,8 @@ import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.framework.plugin.utils.AlphanumComparator;
@@ -18,7 +19,7 @@ import com.dabi.habitv.framework.plugin.utils.update.FindArtifactUtils.ArtifactV
 
 public abstract class Updater {
 
-	private static final Logger LOG = Logger.getLogger(Updater.class);
+	private static final Logger LOG = LoggerFactory.getLogger(Updater.class);
 
 	private final String folderToUpdate;
 

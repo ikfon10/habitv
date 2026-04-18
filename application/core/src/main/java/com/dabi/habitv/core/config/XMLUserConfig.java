@@ -11,12 +11,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBElement;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Marshaller;
-import javax.xml.bind.PropertyException;
-import javax.xml.bind.Unmarshaller;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBElement;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.PropertyException;
+import jakarta.xml.bind.Unmarshaller;
 
 import com.dabi.habitv.api.plugin.dto.ExportDTO;
 import com.dabi.habitv.api.plugin.dto.ProxyDTO;
@@ -61,9 +61,9 @@ public class XMLUserConfig implements UserConfig {
 	private static final String INDEX_DIR = "index";
 	private final Configuration config;
 
-	private static final String OLD_CONF_XSD = "config.xsd";
+	private static final String OLD_CONF_XSD = "xsd/config.xsd";
 
-	public static final String CONF_XSD = "configuration.xsd";
+	public static final String CONF_XSD = "xsd/configuration.xsd";
 
 	private static final boolean DEFAULT_UPDATE_ON_STARTUP = true;
 
@@ -469,15 +469,15 @@ public class XMLUserConfig implements UserConfig {
 	@Override
 	public boolean updateOnStartup() {
 		return config.getUpdateConfig() == null
-				|| config.getUpdateConfig().getUpdateOnStartup() == null ? true
-				: config.getUpdateConfig().getUpdateOnStartup();
+				|| config.getUpdateConfig().isUpdateOnStartup() == null ? true
+				: config.getUpdateConfig().isUpdateOnStartup();
 	}
 
 	@Override
 	public boolean autoriseSnapshot() {
 		return config.getUpdateConfig() == null
-				|| config.getUpdateConfig().getAutoriseSnapshot() == null ? false
-				: config.getUpdateConfig().getAutoriseSnapshot();
+				|| config.getUpdateConfig().isAutoriseSnapshot() == null ? false
+				: config.getUpdateConfig().isAutoriseSnapshot();
 	}
 
 	@Override

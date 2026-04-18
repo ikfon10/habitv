@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Build**: Java **21** (`maven.compiler.release`), Maven Compiler **3.13**,
+  Surefire **3.5.2**, JAR plugin **3.4.2**, Shade **3.6** where used.
+- **Logging**: migrated from **log4j 1.x** to **SLF4J** + **Logback**; runtime
+  configuration uses `logback.xml` and `LogUtils` reloads via Logback Joran.
+- **XML binding**: **Jakarta XML Bind 4** + `jaxb2-maven-plugin` for XSDs;
+  application code and tests use `xsd/*.xsd` on the classpath for validation.
+- **JavaFX**: `trayView` now depends on **OpenJFX 21** (Maven coordinates) instead
+  of bundled `jfxrt` / `jdk.home` system paths.
+- **Dependencies**: centralized bumps in parent `dependencyManagement` (Jackson
+  2.17, Guava 33, jsoup 1.17, JUnit 4.13, commons-cli 1.9, etc.).
+- **POM hygiene**: child modules reference parent **`4.1.0-SNAPSHOT`**; fixed
+  `framework` module version typo (`SNASPHOT` → `SNAPSHOT`).
+
 ### Added
 
 - Apache-2.0 `LICENSE`, `NOTICE`, `CHANGELOG.md`, `CONTRIBUTING.md`,

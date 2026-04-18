@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
@@ -24,7 +25,7 @@ public final class CoreManager {
 
 	private final Map<String, Integer> taskName2PoolSizeMap;
 
-	private static final Logger LOG = Logger.getLogger(CoreManager.class);
+	private static final Logger LOG = LoggerFactory.getLogger(CoreManager.class);
 
 	private final PluginManager pluginManager;
 

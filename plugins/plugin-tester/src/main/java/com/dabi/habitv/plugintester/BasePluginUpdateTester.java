@@ -1,6 +1,7 @@
 package com.dabi.habitv.plugintester;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -14,7 +15,7 @@ import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 
 public class BasePluginUpdateTester implements Subscriber<UpdatablePluginEvent>  {
 
-	private static final Logger LOG = Logger.getLogger(BasePluginUpdateTester.class);
+	private static final Logger LOG = LoggerFactory.getLogger(BasePluginUpdateTester.class);
 	private DownloaderPluginHolder downloaders;
 	private Publisher<UpdatablePluginEvent> publisher;
 
@@ -49,7 +50,7 @@ public class BasePluginUpdateTester implements Subscriber<UpdatablePluginEvent> 
 
 	@Override
 	public void update(final UpdatablePluginEvent event) {
-		LOG.info(event);
+		LOG.info("{}", event);
 	}
 
 }
