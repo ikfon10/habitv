@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Phase 2.4 — typed Jackson parsing (partial)**:
+  - New **`JsonParseUtils`** helper in `fwk/framework` with a shared
+    `ObjectMapper` (`FAIL_ON_UNKNOWN_PROPERTIES=false`) and typed
+    `parse(..., Class<T>)` / `parse(..., TypeReference<T>)` overloads for
+    both `String` and `InputStream`; wraps `IOException` as
+    `TechnicalException`. Covered by `JsonParseUtilsTest` (5 cases).
+  - **SFR plugin** migrated to a typed `SfrEpisode` record
+    (`@JsonIgnoreProperties(ignoreUnknown=true)`,
+    `@JsonProperty`-annotated fields); drops the `@SuppressWarnings("unchecked")`
+    at the parse site. Other providers (canalPlus, pluzz, youtube,
+    globalnews) still use `Map<String, Object>` casts — tracked as a
+    follow-up; moving them requires writing provider-specific record
+    hierarchies for deeply nested JSON.
+  - `SFRPluginManagerTest` tagged `@Ignore` (network integration) pending
+    phase 2.5 JUnit 5 migration, consistent with `TestUrl` /
+    `TestListHttp` / canalPlus tests.
 - **Phase 2.3 — typed exception hierarchy + UI handler**:
   - New marker interface **`HabiTvException`** (with a `getUserMessage()`
     default).

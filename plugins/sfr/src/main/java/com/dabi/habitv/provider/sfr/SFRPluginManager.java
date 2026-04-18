@@ -5,16 +5,14 @@ import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.DownloadParamDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.exception.DownloadFailedException;
-import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.api.plugin.holder.DownloaderPluginHolder;
 import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.framework.plugin.api.BasePluginWithProxy;
 import com.dabi.habitv.framework.plugin.utils.DownloadUtils;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
+import com.dabi.habitv.framework.plugin.utils.JsonParseUtils;
+import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -105,19 +103,14 @@ public class SFRPluginManager extends BasePluginWithProxy implements PluginProvi
         return ret;
     }
 
-    @SuppressWarnings("unchecked")
+    private static final TypeReference<List<SfrEpisode>> SFR_EPISODE_LIST = new TypeReference<>() {};
+
     private void findEpisodeByUrl(final CategoryDTO category, final Set<EpisodeDTO> episodeList, final String pageUrl) {
-        final ObjectMapper mapper = new ObjectMapper();
-        List<Map<String, Object>> userData;
-        try {
-            userData = mapper.readValue(getUrlContent(pageUrl), List.class);
-        } catch (IOException e) {
-            throw new TechnicalException(e);
-        }
-        for (Map<String, Object> map : userData) {
-            String title = (String) map.get("title");
-            if (title.contains("VIDEO")) {
-                episodeList.add(new EpisodeDTO(category, title, SFRConf.HOME_URL + (String) map.get("pageUrl")));
+        final List<SfrEpisode> userData = JsonParseUtils.parse(getUrlContent(pageUrl), SFR_EPISODE_LIST);
+        for (final SfrEpisode episode : userData) {
+            final String title = episode.title();
+            if (title != null && title.contains("VIDEO")) {
+                episodeList.add(new EpisodeDTO(category, title, SFRConf.HOME_URL + episode.pageUrl()));
             }
         }
     }
