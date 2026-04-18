@@ -1,0 +1,13 @@
+habiTv (https://github.com/Mika3578/habitv)
+
+Copyright 2026 the habiTv contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party notices
+-------------------
+
+This source repository may reference or invoke external programs at runtime
+(for example yt-dlp, ffmpeg, curl, and aria2). Those tools are distributed
+under their own licenses and are not vendored in this repository unless
+explicitly stated in packaging metadata.
