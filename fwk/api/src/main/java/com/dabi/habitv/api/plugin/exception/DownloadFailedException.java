@@ -1,9 +1,7 @@
 package com.dabi.habitv.api.plugin.exception;
 
-/**
- * Telechargement echoue
- */
-public class DownloadFailedException extends RuntimeException {
+/** Business-level failure while downloading an episode (404, DNS, unsupported URL, ...). */
+public class DownloadFailedException extends HabiTvBusinessException {
 
     private static final long serialVersionUID = -7917171517194292179L;
 
@@ -13,5 +11,9 @@ public class DownloadFailedException extends RuntimeException {
 
     public DownloadFailedException(final String message) {
         super(message);
+    }
+
+    public DownloadFailedException(final String message, final Throwable cause) {
+        super(message, cause);
     }
 }

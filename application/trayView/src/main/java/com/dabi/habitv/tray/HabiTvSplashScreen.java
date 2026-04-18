@@ -2,6 +2,7 @@ package com.dabi.habitv.tray;
 
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.tray.controller.UpdateController;
+import com.dabi.habitv.tray.view.UiExceptionHandler;
 import com.dabi.habitv.utils.DirUtils;
 import java.io.File;
 import java.io.IOException;
@@ -40,6 +41,7 @@ public class HabiTvSplashScreen {
     private UpdateController updateController;
 
     public HabiTvSplashScreen() {
+        UiExceptionHandler.install();
         try {
             init();
         } catch (IOException e) {

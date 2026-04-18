@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Phase 2.3 — typed exception hierarchy + UI handler**:
+  - New marker interface **`HabiTvException`** (with a `getUserMessage()`
+    default).
+  - New abstract roots **`HabiTvBusinessException`** (user-recoverable) and
+    **`HabiTvTechnicalException`** (infrastructure/bug).
+  - Existing exceptions retrofitted:
+    `TechnicalException`, `ExecutorFailedException`, `ExportFailedException`,
+    `HungProcessException` → technical;
+    `DownloadFailedException`, `InvalidEpisodeException` → business (marker
+    interface, stays checked);
+    `ExecutorStoppedException` → `HabiTvException` only (control-flow signal).
+  - Removed side-effect logging from the `ExecutorFailedException`
+    constructor (callers decide when to log — no duplicates on rethrow).
+  - Added `ExceptionHierarchyTest` to pin the categorization.
+- **`UiExceptionHandler`** (new, in `application/trayView`): registered by
+  `HabiTvSplashScreen`. Routes business errors to a warning dialog with the
+  localized message; technical errors to an error dialog with expandable
+  stack-trace and an "Ouvrir le dossier du log" button (opens the Logback
+  log folder via `java.awt.Desktop`). `ExecutorStoppedException` is silently
+  ignored.
+
 ### Style
 
 - **Spotless baseline applied** across the reactor (296 files reformatted)

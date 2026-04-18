@@ -1,11 +1,14 @@
 package com.dabi.habitv.api.plugin.exception;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-public class ExecutorFailedException extends RuntimeException {
-
-    protected static final Logger LOG = LoggerFactory.getLogger(ExecutorFailedException.class);
+/**
+ * Subprocess finished with a non-zero exit code or emitted an error that
+ * stops the retrieval/export pipeline. Technical flavour because it usually
+ * points at a broken/misconfigured external tool (ffmpeg, yt-dlp, ...).
+ *
+ * <p>Logging used to happen in the constructor; callers now decide when and
+ * how to log so that rethrow / wrap doesn't duplicate lines.</p>
+ */
+public class ExecutorFailedException extends HabiTvTechnicalException {
 
     private static final long serialVersionUID = -3244886187302237470L;
 
@@ -21,8 +24,6 @@ public class ExecutorFailedException extends RuntimeException {
         this.fullOuput = fullOuput;
         this.cmd = cmd;
         this.lastLine = lastLine;
-        LOG.error("Cmd was " + cmd);
-        LOG.error("{}", fullOuput);
     }
 
     public String getFullOuput() {
