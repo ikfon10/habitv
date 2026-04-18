@@ -5,12 +5,10 @@ import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.exception.DownloadFailedException;
 import com.dabi.habitv.plugintester.BasePluginProviderTester;
 import java.util.Set;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
-// Integration tests: hit the live SFR site. Will be re-enabled under the
-// JUnit 5 @Tag("integration") tag as part of plan phase 2.5.
-@Ignore("integration: requires network to www.sfr.fr")
+@Tag("integration")
 public class SFRPluginManagerTest extends BasePluginProviderTester {
 
     @Test

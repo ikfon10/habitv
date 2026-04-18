@@ -1,10 +1,11 @@
 package com.dabi.habitv.core.task;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.dabi.habitv.api.plugin.api.PluginProviderDownloaderInterface;
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
@@ -24,12 +25,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Set;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 public class DownloadTaskTest {
 
@@ -37,16 +38,16 @@ public class DownloadTaskTest {
 
     private boolean downloaded = false;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
-    @AfterClass
+    @AfterAll
     public static void tearDownAfterClass() throws Exception {}
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {}
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
     final ExecutorFailedException executorFailedException =
@@ -186,11 +187,11 @@ public class DownloadTaskTest {
         assertTrue(downloaded);
     }
 
-    @Test(expected = TaskFailedException.class)
+    @Test
     public final void testDownloadTaskFailed() {
         init(true);
         task.addedTo("download", null);
-        task.call();
+        assertThrows(TaskFailedException.class, () -> task.call());
         assertFalse(downloaded);
     }
 
@@ -209,7 +210,7 @@ public class DownloadTaskTest {
     // }
 
     @Test
-    @Ignore
+    @Disabled("Uses a hardcoded local path — replace with a temp-dir fixture before enabling")
     public final void testMatchingFiles() {
         File file = DownloadTask.findFileWithoutExtension(
                 "D:\\media\\video\\regular\\avi\\20150731 - JAMAIS_ENTRE_AMIS_Bande_Annonce_Sexe_-Comdie_-_201.flv");

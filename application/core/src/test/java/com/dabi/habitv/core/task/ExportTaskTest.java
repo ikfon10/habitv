@@ -1,9 +1,10 @@
 package com.dabi.habitv.core.task;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.dabi.habitv.api.plugin.api.PluginExporterInterface;
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
@@ -16,26 +17,26 @@ import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.api.plugin.pub.Subscriber;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
 import com.dabi.habitv.core.event.RetrieveEvent;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class ExportTaskTest {
 
     private ExportTask task;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
-    @AfterClass
+    @AfterAll
     public static void tearDownAfterClass() throws Exception {}
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {}
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
     public void init(final boolean toFail) {
@@ -139,11 +140,11 @@ public class ExportTaskTest {
         task.call();
     }
 
-    @Test(expected = TaskFailedException.class)
+    @Test
     public final void testExportTaskFailed() {
         init(true);
         task.adding();
         task.addedTo("export", null);
-        task.call();
+        assertThrows(TaskFailedException.class, () -> task.call());
     }
 }

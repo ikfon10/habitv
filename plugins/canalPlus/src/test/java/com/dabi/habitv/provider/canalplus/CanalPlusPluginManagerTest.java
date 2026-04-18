@@ -5,9 +5,10 @@ import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.exception.DownloadFailedException;
 import com.dabi.habitv.plugintester.BasePluginProviderTester;
 import java.util.Set;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+@Tag("integration")
 public class CanalPlusPluginManagerTest extends BasePluginProviderTester {
 
     @Test
@@ -17,7 +18,6 @@ public class CanalPlusPluginManagerTest extends BasePluginProviderTester {
     }
 
     @Test
-    @Ignore
     public final void specificFindEpCanal() throws DownloadFailedException {
         Set<EpisodeDTO> ep = new CanalPlusPluginManager()
                 .findEpisode(new CategoryDTO(

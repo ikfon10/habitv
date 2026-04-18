@@ -8,6 +8,7 @@ import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
+import com.dabi.habitv.framework.concurrent.HabitvExecutors;
 import com.dabi.habitv.tray.HabiTvSplashScreen;
 import com.dabi.habitv.tray.HabiTvSplashScreen.InitHandler;
 import com.dabi.habitv.tray.HabitvViewMain;
@@ -47,7 +48,7 @@ public class UpdateController {
                 mainStage.setIconified(false);
             }
         });
-        new Thread(runTask).start();
+        HabitvExecutors.newThread(runTask, "tray-javafx-startup", false).start();
     }
 
     class RunHabitvTask extends Task<Void> implements UpdateSubscriber, CoreSubscriber {

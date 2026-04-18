@@ -39,6 +39,9 @@ application/core/testGrabConfig.xml
 application/core/testOldGrabconfig.xml
 plugins/plugin-tester/habiTv.log
 
+# Local-only roadmap / checklist (living plan, not versioned)
+docs/modernisation-plan.vivant.md
+
 # Local secrets
 .env
 .env.local

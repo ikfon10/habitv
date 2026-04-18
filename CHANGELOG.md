@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **P2.5 (partial)** — named background threads: new **`HabitvExecutors`** in
+  `fwk/framework` (`newThread`, `namedDaemonFactory`); **`CmdExecutor`** worker
+  and killer threads use it; **trayView** (`DownloadController`,
+  `UpdateController`, `ToDownloadController`, `HabitTvViewManager`) and CLI
+  **shutdown hooks** (`ConsoleLauncher`, `HabiTvSplashScreen`) use named
+  threads / `Thread.ofPlatform()`. **Download search** no longer called
+  `Runnable.run()` on the FX thread (now starts a proper background thread).
+- Removed unused **`RTMPDUMP_CMD`** from **`ArteConf`** (rtmpdump is obsolete).
+
 ### Breaking
 
 - **Removed legacy downloader plugins** `rtmpDump` and `adobeHDS` from the Maven reactor (including the embedded `AdobeHDS.php`). HDS and RTMP download paths are no longer shipped; use **`yt-dlp`** / **`ffmpeg`** instead.
@@ -27,9 +38,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     globalnews) still use `Map<String, Object>` casts — tracked as a
     follow-up; moving them requires writing provider-specific record
     hierarchies for deeply nested JSON.
-  - `SFRPluginManagerTest` tagged `@Ignore` (network integration) pending
-    phase 2.5 JUnit 5 migration, consistent with `TestUrl` /
-    `TestListHttp` / canalPlus tests.
+- **Phase 2.5 — JUnit 5 + test stack**:
+  - Live provider/downloader harness tests (`BasePluginProviderTester` /
+    `BasePluginUpdateTester` subclasses, `MessageReceiverTest`, etc.) use
+    **`@Tag("integration")`** and run only with **`mvn -Pintegration`** /
+    **`just integration`** (default `verify` stays offline-friendly).
+  - Replaced JUnit 4 with **JUnit Jupiter 5.11**, **Mockito 5.14**
+    (`mockito-junit-jupiter`), and **AssertJ 3.27** (managed in the parent
+    BOM / `dependencyManagement`); all module `junit:junit` test deps
+    migrated.
+  - **`plugin-tester`** now depends on **`junit-jupiter-api`** (compile) for
+    lifecycle annotations on the shared harness in `src/main`.
+  - Surefire excludes **`integration`** by default; **`integration` Maven
+    profile** runs only tagged tests (`combine.self="override"` on groups).
+  - **JaCoCo `check`** on **`fwk/framework`** and **`application/core`**
+    (line `COVEREDRATIO` minimum **0.08** until coverage is raised toward
+    the 60% goal in `tests.mdc`).
+  - `@TempDir` for `FileChecksumUtilsTest`; `@Disabled` for legacy/skipped
+    cases (`GrabConfigDAOTest`, `XMLUserConfigTest`, `DownloadTaskTest` local
+    path, `TestFfmpegCmdExecutor` fake progression).
 - **Phase 2.3 — typed exception hierarchy + UI handler**:
   - New marker interface **`HabiTvException`** (with a `getUserMessage()`
     default).

@@ -9,6 +9,7 @@ import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
 import com.dabi.habitv.framework.FrameworkConf;
+import com.dabi.habitv.framework.concurrent.HabitvExecutors;
 import com.dabi.habitv.framework.plugin.tpl.TemplateUtils;
 import com.dabi.habitv.framework.plugin.utils.DownloadUtils;
 import com.dabi.habitv.framework.plugin.utils.RetrieverUtils;
@@ -405,21 +406,20 @@ public class ToDownloadController extends BaseController implements CoreSubscrib
         episodeListView.setItems(obsEp);
         downloadedEpisodes = getController().getManager().findDownloadedEpisodes(category);
 
-        new Thread(new Runnable() {
+        HabitvExecutors.newThread(
+                        () -> {
+                            currentEpisodes = getController().findEpisodeByCategory(category);
+                            Platform.runLater(new Runnable() {
 
-                    @Override
-                    public void run() {
-                        currentEpisodes = getController().findEpisodeByCategory(category);
-                        Platform.runLater(new Runnable() {
-
-                            @Override
-                            public void run() {
-                                initListView(currentEpisodes);
-                                filterEpisodeListView("");
-                            }
-                        });
-                    }
-                })
+                                @Override
+                                public void run() {
+                                    initListView(currentEpisodes);
+                                    filterEpisodeListView("");
+                                }
+                            });
+                        },
+                        "tray-todl-load-episodes",
+                        true)
                 .start();
     }
 
@@ -640,20 +640,19 @@ public class ToDownloadController extends BaseController implements CoreSubscrib
 
             @Override
             public void handle(ActionEvent event) {
-                new Thread(new Runnable() {
+                HabitvExecutors.newThread(
+                                () -> {
+                                    getController().getManager().updateGrabConfig();
+                                    Platform.runLater(new Runnable() {
 
-                            @Override
-                            public void run() {
-                                getController().getManager().updateGrabConfig();
-                                Platform.runLater(new Runnable() {
-
-                                    @Override
-                                    public void run() {
-                                        loadTree();
-                                    }
-                                });
-                            }
-                        })
+                                        @Override
+                                        public void run() {
+                                            loadTree();
+                                        }
+                                    });
+                                },
+                                "tray-todl-refresh-categories",
+                                true)
                         .start();
             }
         });

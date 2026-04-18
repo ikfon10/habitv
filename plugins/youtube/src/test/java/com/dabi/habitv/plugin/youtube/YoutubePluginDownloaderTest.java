@@ -5,8 +5,10 @@ import com.dabi.habitv.api.plugin.dto.DownloadParamDTO;
 import com.dabi.habitv.api.plugin.holder.DownloaderPluginHolder;
 import com.dabi.habitv.plugintester.BasePluginUpdateTester;
 import java.util.HashMap;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+@Tag("integration")
 public class YoutubePluginDownloaderTest extends BasePluginUpdateTester {
 
     @Test

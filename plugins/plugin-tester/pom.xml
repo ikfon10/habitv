@@ -17,9 +17,9 @@
       <artifactId>framework</artifactId>
     </dependency>
     <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <!-- JUnit annotations live in src/main (test harness shipped to plugin modules). -->
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <!-- Lifecycle annotations live in src/main (harness used by plugin test sources). -->
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>

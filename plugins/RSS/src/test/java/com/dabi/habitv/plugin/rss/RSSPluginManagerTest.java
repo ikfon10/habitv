@@ -7,8 +7,10 @@ import com.dabi.habitv.plugintester.BasePluginProviderTester;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+@Tag("integration")
 public class RSSPluginManagerTest extends BasePluginProviderTester {
 
     @Test

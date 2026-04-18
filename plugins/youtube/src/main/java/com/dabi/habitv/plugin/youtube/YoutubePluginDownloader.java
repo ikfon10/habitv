@@ -85,7 +85,10 @@ public class YoutubePluginDownloader extends BaseUpdatablePlugin implements Plug
                         || downloadInput.contains("tf1.")
                         || downloadInput.contains("wat.tv")
                         || downloadInput.contains("clubic.")
-                        || downloadInput.contains("6play."))) {
+                        || downloadInput.contains("6play.")
+                        || downloadInput.contains("france.tv")
+                        || downloadInput.contains("francetvinfo.fr")
+                        || downloadInput.contains("franceinfo.fr"))) {
             return DownloadableState.SPECIFIC;
         } else {
             return DownloadableState.IMPOSSIBLE;

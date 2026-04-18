@@ -1,25 +1,25 @@
 package com.dabi.habitv.core.config;
 
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 public class XMLUserConfigTest {
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {}
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
     @Test
-    @Ignore
+    @Disabled("Copies testOldConfig.xml into cwd — re-enable with an isolated temp dir fixture")
     public void testInitConfig() throws IOException {
         File configFile = new File("config.xml");
         configFile.delete();

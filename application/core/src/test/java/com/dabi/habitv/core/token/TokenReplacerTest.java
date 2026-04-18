@@ -1,28 +1,28 @@
 package com.dabi.habitv.core.token;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TokenReplacerTest {
 
     private EpisodeDTO episode;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
-    @AfterClass
+    @AfterAll
     public static void tearDownAfterClass() throws Exception {}
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         final CategoryDTO category = new CategoryDTO("channel", "catName", "catId", "extension");
         episode = new EpisodeDTO(category, "epName", "videoUrl");
@@ -30,7 +30,7 @@ public class TokenReplacerTest {
         TokenReplacer.setCutSize(5);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
     @Test

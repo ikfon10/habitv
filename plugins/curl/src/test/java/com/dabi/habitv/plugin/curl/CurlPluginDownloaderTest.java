@@ -1,8 +1,10 @@
 package com.dabi.habitv.plugin.curl;
 
 import com.dabi.habitv.plugintester.BasePluginUpdateTester;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+@Tag("integration")
 public class CurlPluginDownloaderTest extends BasePluginUpdateTester {
 
     @Test

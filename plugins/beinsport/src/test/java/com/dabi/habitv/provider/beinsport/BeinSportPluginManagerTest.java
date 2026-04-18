@@ -2,8 +2,10 @@ package com.dabi.habitv.provider.beinsport;
 
 import com.dabi.habitv.api.plugin.exception.DownloadFailedException;
 import com.dabi.habitv.plugintester.BasePluginProviderTester;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+@Tag("integration")
 public class BeinSportPluginManagerTest extends BasePluginProviderTester {
 
     @Test

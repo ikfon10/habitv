@@ -10,6 +10,7 @@ import com.dabi.habitv.core.dao.GrabConfigDAO.LoadModeEnum;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.SearchStateEnum;
 import com.dabi.habitv.core.mgr.CoreManager;
+import com.dabi.habitv.framework.concurrent.HabitvExecutors;
 import com.dabi.habitv.tray.subscriber.CoreSubscriber;
 import com.dabi.habitv.tray.subscriber.SubscriberAdapter;
 import com.dabi.habitv.tray.subscriber.UpdateSubscriber;
@@ -79,45 +80,45 @@ public class HabitTvViewManager extends Observable {
 
     public void startDownloadCheckDemon() {
 
-        demonThread = new Thread() {
-            @Override
-            public void run() {
-                boolean interrupted = false;
-                final long confDemonTime;
-                confDemonTime = userConfig.getDemonCheckTime();
-                final long demonTime = confDemonTime * 1000L;
-                boolean still = true;
-                // demon mode
-                while (still) {
-                    if (interrupted) {
-                        interrupted = false;
-                    } else {
-                        try {
-                            if (grabConfigDAO.exist()) {
-                                coreManager.retrieveEpisode(grabConfigDAO.load());
-                            } else {
-                                grabConfigDAO.saveGrabConfig(findCategories());
+        demonThread = HabitvExecutors.newThread(
+                () -> {
+                    boolean interrupted = false;
+                    final long confDemonTime;
+                    confDemonTime = userConfig.getDemonCheckTime();
+                    final long demonTime = confDemonTime * 1000L;
+                    boolean still = true;
+                    // demon mode
+                    while (still) {
+                        if (interrupted) {
+                            interrupted = false;
+                        } else {
+                            try {
+                                if (grabConfigDAO.exist()) {
+                                    coreManager.retrieveEpisode(grabConfigDAO.load());
+                                } else {
+                                    grabConfigDAO.saveGrabConfig(findCategories());
+                                }
+                            } catch (final Exception e) {
+                                LOG.error("", e);
+                                coreManager
+                                        .getEpisodeManager()
+                                        .getSearchPublisher()
+                                        .addNews(new SearchEvent(SearchStateEnum.ERROR, e));
+                                still = false;
                             }
-                        } catch (final Exception e) {
-                            LOG.error("", e);
-                            coreManager
-                                    .getEpisodeManager()
-                                    .getSearchPublisher()
-                                    .addNews(new SearchEvent(SearchStateEnum.ERROR, e));
-                            still = false;
+                        }
+                        if (still) {
+                            try {
+                                Thread.sleep(demonTime);
+                            } catch (final InterruptedException e) {
+                                // may have been interrupted by a manually start
+                                interrupted = true;
+                            }
                         }
                     }
-                    if (still) {
-                        try {
-                            Thread.sleep(demonTime);
-                        } catch (final InterruptedException e) {
-                            // may have been interrupted by a manually start
-                            interrupted = true;
-                        }
-                    }
-                }
-            }
-        };
+                },
+                "habiTv-retrieve-daemon",
+                true);
 
         demonThread.start();
     }
@@ -125,12 +126,8 @@ public class HabitTvViewManager extends Observable {
     public void startDownloadCheck() {
 
         demonThread.interrupt();
-        (new Thread() {
-                    @Override
-                    public void run() {
-                        coreManager.retrieveEpisode(grabConfigDAO.load());
-                    }
-                })
+        HabitvExecutors.newThread(
+                        () -> coreManager.retrieveEpisode(grabConfigDAO.load()), "habiTv-retrieve-manual", true)
                 .start();
     }
 

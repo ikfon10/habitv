@@ -1,16 +1,18 @@
 package com.dabi.habitv.framework.plugin.utils;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import com.dabi.habitv.api.plugin.exception.ExecutorFailedException;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.framework.plugin.exception.HungProcessException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class CmdExecutorTest {
 
@@ -18,13 +20,13 @@ public class CmdExecutorTest {
 
     private boolean hang;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
-    @AfterClass
+    @AfterAll
     public static void tearDownAfterClass() throws Exception {}
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         cmd = new CmdExecutor("", "", 500) {
 
@@ -90,15 +92,16 @@ public class CmdExecutorTest {
         };
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
-    @Test(expected = HungProcessException.class)
-    public final void testExecuteWithHungCmd() throws ExecutorFailedException {
+    @Test
+    public final void testExecuteWithHungCmd() {
         hang = true;
-        cmd.start();
+        assertThrows(HungProcessException.class, () -> cmd.start());
     }
 
+    @Test
     public final void testExecuteNormal() throws ExecutorFailedException {
         hang = false;
         cmd.start();

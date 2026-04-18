@@ -1,11 +1,10 @@
 package com.dabi.habitv.framework.plugin.utils;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
-// Integration test: hits a live broadcaster site. Skipped from CI until it is
-// tagged with JUnit 5 @Tag("integration") in phase 2.5.
-@Ignore("integration: requires network to www.beinsports.fr")
+/** Live HTTP request to a broadcaster site; run with {@code -Pintegration}. */
+@Tag("integration")
 public class TestUrl {
 
     @Test

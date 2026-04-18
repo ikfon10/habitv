@@ -7,6 +7,7 @@ import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.exception.DownloadFailedException;
 import com.dabi.habitv.api.plugin.holder.DownloaderPluginHolder;
 import com.dabi.habitv.api.plugin.holder.ProcessHolder;
+import com.dabi.habitv.framework.FrameworkConf;
 import com.dabi.habitv.framework.plugin.api.BasePluginWithProxy;
 import com.dabi.habitv.framework.plugin.utils.DownloadUtils;
 import com.dabi.habitv.framework.plugin.utils.M3U8Utils;
@@ -80,6 +81,11 @@ public class PluzzPluginManager extends BasePluginWithProxy implements PluginPro
     @Override
     public ProcessHolder download(final DownloadParamDTO downloadParam, final DownloaderPluginHolder downloaders)
             throws DownloadFailedException {
+        if (useYtDlpForUrl(downloadParam.getDownloadInput())) {
+            // france.tv replays use tokenized manifests (k7.ftven.fr); yt-dlp keeps up with site changes.
+            return DownloadUtils.download(downloadParam, downloaders, FrameworkConf.YOUTUBE);
+        }
+
         String mediaId = findMediaIdInUrl(downloadParam.getDownloadInput());
         if (mediaId == null) {
             mediaId = findMediaIdInPage(downloadParam.getDownloadInput());
@@ -158,9 +164,26 @@ public class PluzzPluginManager extends BasePluginWithProxy implements PluginPro
         return mediaId;
     }
 
+    /**
+     * Replay pages on france.tv / francetvinfo require yt-dlp (signed manifests, Next.js metadata).
+     * Uses an explicit downloader name so {@link DownloadUtils} does not pick this plugin again
+     * (this class is both provider and downloader).
+     */
+    static boolean useYtDlpForUrl(String downloadInput) {
+        if (downloadInput == null) {
+            return false;
+        }
+        final String lower = downloadInput.toLowerCase();
+        return lower.contains("france.tv")
+                || lower.contains("francetvinfo.fr")
+                || lower.contains("franceinfo.fr")
+                || lower.contains("pluzz.francetv");
+    }
+
     @Override
     public DownloadableState canDownload(String downloadInput) {
-        if (downloadInput.contains("france2.")
+        if (useYtDlpForUrl(downloadInput)
+                || downloadInput.contains("france2.")
                 || downloadInput.contains("france3.")
                 || downloadInput.contains("france4.")
                 || downloadInput.contains("france5.")

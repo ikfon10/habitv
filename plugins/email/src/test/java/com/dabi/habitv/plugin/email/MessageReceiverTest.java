@@ -3,8 +3,11 @@ package com.dabi.habitv.plugin.email;
 import java.util.List;
 import java.util.Map;
 import javax.mail.MessagingException;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+/** Connects to live mail servers; run with {@code -Pintegration}. */
+@Tag("integration")
 public class MessageReceiverTest {
 
     @Test

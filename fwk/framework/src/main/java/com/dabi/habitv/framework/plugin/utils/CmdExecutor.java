@@ -5,6 +5,7 @@ import com.dabi.habitv.api.plugin.exception.ExecutorStoppedException;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.framework.FrameworkConf;
+import com.dabi.habitv.framework.concurrent.HabitvExecutors;
 import com.dabi.habitv.framework.plugin.exception.HungProcessException;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -148,7 +149,7 @@ public class CmdExecutor implements ProcessHolder {
     }
 
     private Thread buildKillerThread(final StringBuffer fullOutput, final Process process) {
-        final Thread t = new Thread(
+        return HabitvExecutors.newThread(
                 () -> {
                     String oldOutput = fullOutput.toString();
                     while (!hungThread && !ended) {
@@ -167,9 +168,8 @@ public class CmdExecutor implements ProcessHolder {
                         }
                     }
                 },
-                "CmdExecutor-Killer-" + safeThreadName(cmd));
-        t.setDaemon(true);
-        return t;
+                "CmdExecutor-Killer-" + safeThreadName(cmd),
+                true);
     }
 
     protected long getHungProcessTime() {
@@ -210,7 +210,7 @@ public class CmdExecutor implements ProcessHolder {
     }
 
     private Thread treatCmdOutput(final InputStream inputStream, final StringBuffer fullOutput) {
-        final Thread t = new Thread(
+        return HabitvExecutors.newThread(
                 () -> {
                     try (BufferedReader reader =
                             new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
@@ -237,9 +237,8 @@ public class CmdExecutor implements ProcessHolder {
                         workerException.compareAndSet(null, ioe);
                     }
                 },
-                "CmdExecutor-Out-" + safeThreadName(cmd));
-        t.setDaemon(true);
-        return t;
+                "CmdExecutor-Out-" + safeThreadName(cmd),
+                true);
     }
 
     private boolean isHungProcess(

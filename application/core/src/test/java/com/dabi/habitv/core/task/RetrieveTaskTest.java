@@ -1,9 +1,10 @@
 package com.dabi.habitv.core.task;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.dabi.habitv.api.plugin.api.PluginExporterInterface;
 import com.dabi.habitv.api.plugin.api.PluginProviderDownloaderInterface;
@@ -26,11 +27,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class RetrieveTaskTest {
 
@@ -38,18 +39,18 @@ public class RetrieveTaskTest {
 
     private boolean retrieved;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
-    @AfterClass
+    @AfterAll
     public static void tearDownAfterClass() throws Exception {}
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         retrieved = false;
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
     public void init(final boolean toFail) {
@@ -201,11 +202,11 @@ public class RetrieveTaskTest {
         assertTrue(retrieved);
     }
 
-    @Test(expected = TaskFailedException.class)
+    @Test
     public final void testRetrieveTaskFailed() {
         init(true);
         task.adding();
         task.addedTo("retrieve", null);
-        task.call();
+        assertThrows(TaskFailedException.class, () -> task.call());
     }
 }

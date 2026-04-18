@@ -1,8 +1,10 @@
 package com.dabi.habitv.provider.canalplus;
 
 import com.dabi.habitv.plugintester.BasePluginProviderTester;
-import org.junit.Test;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
+@Tag("integration")
 public class D8PluginManagerTest extends BasePluginProviderTester {
 
     @Test

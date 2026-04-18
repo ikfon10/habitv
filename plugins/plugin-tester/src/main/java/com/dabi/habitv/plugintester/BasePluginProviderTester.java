@@ -1,6 +1,7 @@
 package com.dabi.habitv.plugintester;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.dabi.habitv.api.plugin.api.PluginDownloaderInterface;
 import com.dabi.habitv.api.plugin.api.PluginProviderInterface;
@@ -18,11 +19,10 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.BeforeClass;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,17 +33,17 @@ public class BasePluginProviderTester {
     private static final int MAX_ATTEMPTS = 10;
     private DownloaderPluginHolder downloaders;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
-    @AfterClass
+    @AfterAll
     public static void tearDownAfterClass() throws Exception {}
 
     public BasePluginProviderTester() {
         super();
     }
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         final Map<String, PluginDownloaderInterface> downloaderName2downloader = new HashMap<>();
         final MockDownloader mockDownloader = new MockDownloader();
@@ -64,7 +64,7 @@ public class BasePluginProviderTester {
                 "plugins");
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
     protected void testPluginProvider(final PluginProviderInterface plugin, final boolean episodeOnlyOnLeaf)
@@ -88,7 +88,7 @@ public class BasePluginProviderTester {
             }
         }
         if (i == MAX_ATTEMPTS) {
-            Assert.fail("no ep found in " + MAX_ATTEMPTS + " attempts");
+            fail("no ep found in " + MAX_ATTEMPTS + " attempts");
         }
 
         checkEpisodes(episodeList);
@@ -116,11 +116,11 @@ public class BasePluginProviderTester {
     }
 
     protected void checkCategories(final Set<CategoryDTO> categories) {
-        assertTrue("categorie liste vide ", !categories.isEmpty());
+        assertTrue(!categories.isEmpty(), "categorie liste vide ");
         for (final CategoryDTO categoryDTO : categories) {
             if (categoryDTO.getName().isEmpty() || categoryDTO.getId().isEmpty()) {
                 LOG.error("{}", categoryDTO);
-                Assert.fail("category incorrect : " + categoryDTO);
+                fail("category incorrect : " + categoryDTO);
             }
         }
     }
@@ -129,7 +129,7 @@ public class BasePluginProviderTester {
         for (final EpisodeDTO episode : episodeList) {
             if (episode.getName().isEmpty() || episode.getId().isEmpty()) {
                 LOG.error("episode incorrect : " + episode);
-                Assert.fail("episode incorrect");
+                fail("episode incorrect");
             }
         }
     }

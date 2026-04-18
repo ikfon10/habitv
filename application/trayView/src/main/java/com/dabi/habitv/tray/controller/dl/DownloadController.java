@@ -7,6 +7,7 @@ import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
+import com.dabi.habitv.framework.concurrent.HabitvExecutors;
 import com.dabi.habitv.tray.controller.BaseController;
 import com.dabi.habitv.tray.model.ActionProgress;
 import com.dabi.habitv.tray.subscriber.CoreSubscriber;
@@ -163,26 +164,25 @@ public class DownloadController extends BaseController implements CoreSubscriber
     }
 
     private void runCheckProgressThread() {
-        new Thread(new Runnable() {
+        HabitvExecutors.newThread(
+                        () -> {
+                            while (true) {
+                                try {
+                                    Thread.sleep(1000);
+                                    Platform.runLater(new Runnable() {
 
-                    @Override
-                    public void run() {
-                        while (true) {
-                            try {
-                                Thread.sleep(1000);
-                                Platform.runLater(new Runnable() {
-
-                                    @Override
-                                    public void run() {
-                                        updateDownloadPanel();
-                                    }
-                                });
-                            } catch (final InterruptedException e) {
-                                throw new TechnicalException(e);
+                                        @Override
+                                        public void run() {
+                                            updateDownloadPanel();
+                                        }
+                                    });
+                                } catch (final InterruptedException e) {
+                                    throw new TechnicalException(e);
+                                }
                             }
-                        }
-                    }
-                })
+                        },
+                        "tray-download-panel-poll",
+                        true)
                 .start();
     }
 
@@ -248,14 +248,8 @@ public class DownloadController extends BaseController implements CoreSubscriber
 
             @Override
             public void handle(ActionEvent event) {
-                new Thread(new Runnable() {
-
-                            @Override
-                            public void run() {
-                                getController().start();
-                            }
-                        })
-                        .run();
+                HabitvExecutors.newThread(() -> getController().start(), "tray-download-search", true)
+                        .start();
             }
         });
 

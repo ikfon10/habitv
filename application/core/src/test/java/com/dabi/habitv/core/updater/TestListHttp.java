@@ -1,28 +1,27 @@
 package com.dabi.habitv.core.updater;
 
 import com.dabi.habitv.framework.plugin.utils.update.FindArtifactUtils;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
-// Integration test: hits GitHub releases. Skipped from CI unit tests until
-// it is tagged with JUnit 5 @Tag("integration") in phase 2.5.
-@Ignore("integration: requires network + published GitHub release")
+/** Resolves a published artifact URL from GitHub; run with {@code -Pintegration}. */
+@Tag("integration")
 public class TestListHttp {
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
-    @AfterClass
+    @AfterAll
     public static void tearDownAfterClass() throws Exception {}
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {}
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {}
 
     @Test

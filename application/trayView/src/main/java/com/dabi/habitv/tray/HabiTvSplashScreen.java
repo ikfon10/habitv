@@ -127,17 +127,17 @@ public class HabiTvSplashScreen {
             final RandomAccessFile randomAccessFile = new RandomAccessFile(file, "rw");
             final FileLock fileLock = randomAccessFile.getChannel().tryLock();
             if (fileLock != null) {
-                Runtime.getRuntime().addShutdownHook(new Thread() {
-                    public void run() {
-                        try {
-                            fileLock.release();
-                            randomAccessFile.close();
-                            file.delete();
-                        } catch (Exception e) {
-                            log.error("Unable to remove lock file: " + lockFile, e);
-                        }
-                    }
-                });
+                Runtime.getRuntime()
+                        .addShutdownHook(
+                                Thread.ofPlatform().name("habiTv-lock-release").unstarted(() -> {
+                                    try {
+                                        fileLock.release();
+                                        randomAccessFile.close();
+                                        file.delete();
+                                    } catch (Exception e) {
+                                        log.error("Unable to remove lock file: " + lockFile, e);
+                                    }
+                                }));
                 return false;
             }
         } catch (Exception e) {

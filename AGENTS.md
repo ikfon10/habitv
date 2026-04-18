@@ -33,7 +33,11 @@ Plugin discovery is done via a custom JAR loader. Runtime communication uses a P
 - **Any subprocess call MUST use `ProcessBuilder(List<String>)`** - never `Runtime.exec(String)`
 - **Any new Maven dependency goes in the parent `<dependencyManagement>`** - children reference the version-less coordinates
 - SLF4J for logging (`LoggerFactory.getLogger(X.class)`) - never log4j 1.x, never `System.out`
-- Use `ExecutorService` / `ScheduledExecutorService` - never raw `new Thread()`
+- Use `ExecutorService` / `ScheduledExecutorService` for pools; for one-off
+  background work use **`com.dabi.habitv.framework.concurrent.HabitvExecutors`**
+  (`newThread` / `namedDaemonFactory`) so thread names are visible in `jstack`.
+  Avoid raw `new Thread()` outside that helper (shutdown hooks may use
+  `Thread.ofPlatform().name(...)`).
 
 ## External binaries (runtime dependencies)
 

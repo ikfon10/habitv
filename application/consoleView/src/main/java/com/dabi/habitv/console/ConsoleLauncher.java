@@ -186,15 +186,12 @@ public final class ConsoleLauncher {
             coreManager.update();
         }
 
-        Runtime.getRuntime().addShutdownHook(new Thread() {
-
-            @Override
-            public void run() {
-                info("Interrupted, closing all treatments");
-                coreManager.forceEnd();
-                ProcessingThreads.killAllProcessing();
-            }
-        });
+        Runtime.getRuntime()
+                .addShutdownHook(Thread.ofPlatform().name("habiTv-cli-shutdown").unstarted(() -> {
+                    info("Interrupted, closing all treatments");
+                    coreManager.forceEnd();
+                    ProcessingThreads.killAllProcessing();
+                }));
     }
 
     private static void testPlugin(List<String> pluginList) {

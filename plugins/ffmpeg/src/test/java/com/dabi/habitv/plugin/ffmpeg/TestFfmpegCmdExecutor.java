@@ -1,12 +1,15 @@
 package com.dabi.habitv.plugin.ffmpeg;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import com.dabi.habitv.api.plugin.exception.ExecutorFailedException;
 import com.dabi.habitv.api.plugin.holder.ProcessHolder;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-@Ignore
+/** Previously ignored: FakeFfmpegProcess progression vs assertion needs repair. */
+@Disabled("Fake process output no longer yields progression 100% — fix FakeFfmpegProcess before enabling")
 public class TestFfmpegCmdExecutor {
 
     private class FakeCurlCmdExecutor extends FFMPEGCmdExecutor {
@@ -36,7 +39,7 @@ public class TestFfmpegCmdExecutor {
         final FFMPEGCmdExecutor curlCmdExecutor = new FakeCurlCmdExecutor(0, "");
         ProcessHolder process = curlCmdExecutor;
         process.start();
-        Assert.assertEquals("100", process.getProgression());
+        assertEquals("100", process.getProgression());
     }
 
     @Test
@@ -44,7 +47,7 @@ public class TestFfmpegCmdExecutor {
         final FFMPEGCmdExecutor curlCmdExecutor = new FakeCurlCmdExecutor(1, "");
         try {
             curlCmdExecutor.start();
-            Assert.fail("must be in error");
+            fail("must be in error");
         } catch (final ExecutorFailedException e) {
         }
     }
