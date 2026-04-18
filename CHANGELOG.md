@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Phase 2.2 — `CmdExecutor` hardening**: every external command now goes
+  through `ProcessBuilder(List<String>)` instead of
+  `Runtime.getRuntime().exec(String)`, removing shell-injection risk on the
+  `cmd` argument. A new shell-like `CommandLineTokenizer` (with unit tests)
+  converts legacy `String` command lines into argv; when a `cmdProcessor`
+  template is provided, its tokens are preserved verbatim and only
+  occurrences of `#CMD#` are substituted with the raw command string.
+- `CmdExecutor.stop()` and the hung-process killer now call
+  `Process.destroy()` then escalate to `Process.destroyForcibly()` after a
+  5-second grace period, preventing zombies when children ignore the first
+  signal.
+- Background threads are named (`CmdExecutor-Out-*` / `CmdExecutor-Killer-*`)
+  and flagged daemon; child I/O is read as **UTF-8**; interrupted waits
+  restore the interrupt flag.
+
 ### Changed (breaking for existing user configs)
 
 - **Phase 2.1 renames**: fixed longstanding misspellings in identifiers and

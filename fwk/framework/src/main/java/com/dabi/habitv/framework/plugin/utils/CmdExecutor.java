@@ -4,6 +4,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,26 +19,42 @@ import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.framework.FrameworkConf;
 import com.dabi.habitv.framework.plugin.exception.HungProcessException;
 
+/**
+ * Runs external commands safely and reports progression.
+ *
+ * <p>Subprocesses are launched via {@link ProcessBuilder} with a
+ * {@code List<String>} argv, never a shell-parsed string. When the optional
+ * {@code cmdProcessor} is provided, its tokens are treated as a fixed prefix
+ * and any occurrence of {@code #CMD#} is substituted with the raw command
+ * string. Otherwise, the command is tokenized by {@link CommandLineTokenizer}.</p>
+ *
+ * <p>On {@link #stop()} the child is asked to terminate and is force-killed
+ * with {@link Process#destroyForcibly()} if it does not exit within the
+ * grace period.</p>
+ */
 public class CmdExecutor implements ProcessHolder {
 
 	private static final Logger LOG = LoggerFactory.getLogger(CmdExecutor.class);
 
 	protected static final int PERCENTAGE = 100;
 
+	private static final String CMD_TOKEN = "#CMD#";
+
+	/** Grace period (seconds) between {@code destroy} and {@code destroyForcibly}. */
+	private static final long FORCIBLE_KILL_GRACE_SECONDS = 5L;
+
 	private String fullOutput = null;
 
 	private final String cmdProcessor;
-
-	private static final String CMD_TOKEN = "#CMD#";
 
 	private final long maxHungTime;
 
 	private boolean hungThread;
 
-	private boolean ended = false;
+	private volatile boolean ended = false;
 
 	private Process process;
-	private boolean stopped = false;
+	private volatile boolean stopped = false;
 	private final String cmd;
 	private String lastOutputLine = null;
 	private String progression;
@@ -54,7 +74,7 @@ public class CmdExecutor implements ProcessHolder {
 		stopped = true;
 		ended = true;
 		if (process != null) {
-			process.destroy();
+			terminateProcess(process);
 			ProcessingThreads.removeProcessing(process);
 		}
 	}
@@ -71,11 +91,9 @@ public class CmdExecutor implements ProcessHolder {
 			process = buildProcess();
 
 			ProcessingThreads.addProcessing(process);
-			// consume standard output in a thread
 			final Thread outputThread = treatCmdOutput(process.getInputStream(), fullOutput);
 			outputThread.start();
 
-			// consume error output in a thread
 			final Thread errorThread = treatCmdOutput(process.getErrorStream(), fullOutput);
 			errorThread.start();
 
@@ -83,17 +101,17 @@ public class CmdExecutor implements ProcessHolder {
 				killThread = buildKillerThread(fullOutput, process);
 				killThread.start();
 			}
-			// wait for both thread
 			errorThread.join();
 			outputThread.join();
 			ended = true;
 			if (hungThread) {
-				process.destroy();
+				terminateProcess(process);
 				throw new HungProcessException(cmd, fullOutput.toString(), lastOutputLine, maxHungTime);
 			} else {
 				process.waitFor();
 			}
 		} catch (final InterruptedException e) {
+			Thread.currentThread().interrupt();
 			throw new ExecutorFailedException(cmd, fullOutput.toString(), lastOutputLine, e);
 		} finally {
 			if (process != null) {
@@ -119,111 +137,133 @@ public class CmdExecutor implements ProcessHolder {
 		stopped = false;
 		lastOutputLine = null;
 		progression = null;
-
 	}
 
 	private Thread buildKillerThread(final StringBuffer fullOutput, final Process process) {
-		final Thread tread = new Thread() {
-			@Override
-			public void run() {
-				setName("KillerThread" + cmd);
-
-				String oldOutPut = fullOutput.toString();
-				String newOutPut = fullOutput.toString();
-				while (!hungThread && !ended) {
-					try {
-						Thread.sleep(getHungProcessTime());
-					} catch (final InterruptedException e) {
-						throw new TechnicalException(e);
-					}
-					newOutPut = fullOutput.toString();
-					if (oldOutPut != null && oldOutPut.equals(newOutPut)) {
-						hungThread = true;
-						process.destroy();
-					} else {
-						oldOutPut = fullOutput.toString();
-					}
+		final Thread t = new Thread(() -> {
+			String oldOutput = fullOutput.toString();
+			while (!hungThread && !ended) {
+				try {
+					Thread.sleep(getHungProcessTime());
+				} catch (final InterruptedException e) {
+					Thread.currentThread().interrupt();
+					throw new TechnicalException(e);
+				}
+				final String newOutput = fullOutput.toString();
+				if (oldOutput != null && oldOutput.equals(newOutput)) {
+					hungThread = true;
+					terminateProcess(process);
+				} else {
+					oldOutput = newOutput;
 				}
 			}
-		};
-		return tread;
+		}, "CmdExecutor-Killer-" + safeThreadName(cmd));
+		t.setDaemon(true);
+		return t;
 	}
 
 	protected long getHungProcessTime() {
 		return -1;
 	}
 
+	/**
+	 * Build the child process using {@link ProcessBuilder}.
+	 * <p>Subclasses can override for custom launching logic, but must never
+	 * fall back to a shell-parsed command string.</p>
+	 */
 	protected Process buildProcess() throws ExecutorFailedException {
+		final List<String> args = buildArgv();
+		if (LOG.isDebugEnabled()) {
+			LOG.debug("exec: {}", args);
+		}
 		try {
-			if (cmdProcessor == null || cmdProcessor.isEmpty()) {
-				if (LOG.isDebugEnabled()) {
-					LOG.debug("cmd : " + cmd);
-				}
-				return Runtime.getRuntime().exec(cmd);
-			} else {
-				final String[] cmdArgs = cmdProcessor.split(" ");
-				for (int i = 0; i < cmdArgs.length; i++) {
-					if (cmdArgs[i].contains(CMD_TOKEN)) {
-						cmdArgs[i] = cmdArgs[i].replace(CMD_TOKEN, cmd);
-					}
-				}
-				if (LOG.isDebugEnabled()) {
-					LOG.debug("cmd : " + cmdArgs);
-				}
-				return Runtime.getRuntime().exec(cmdArgs);
-			}
+			return new ProcessBuilder(args).start();
 		} catch (final IOException e) {
 			throw new ExecutorFailedException(cmd, e.getMessage(), e.getMessage(), e);
 		}
 	}
 
-	private Thread treatCmdOutput(final InputStream inputStream, final StringBuffer fullOutput) {
-		final Thread tread = new Thread() {
-			@Override
-			public void run() {
-				setName("ThreadOut" + cmd);
-				try {
-					final BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-					String line = "";
-					String lastHandledLine;
-					try {
-						long lastTime = 0;
-						while ((line = reader.readLine()) != null && !hungThread) {
-							fullOutput.append(line);
-							fullOutput.append("\n");
-							lastOutputLine = line;
-							lastHandledLine = progression;
-							String newProgression = handleProgression(line);
-							if (newProgression != null) {
-								progression = newProgression;
-								LOG.debug("{}", line);
-								final long now = System.currentTimeMillis();
-								if (progression != null && (now - lastTime) > FrameworkConf.TIME_BETWEEN_LOG) {
-									hungThread = isHungProcess(lastHandledLine, progression, now, lastTime, maxHungTime);
-									lastTime = now;
-								}
-							}
-						}
-					} finally {
-						reader.close();
-					}
-				} catch (final IOException ioe) {
-					throw new TechnicalException(ioe);
-				}
+	private List<String> buildArgv() {
+		if (cmdProcessor == null || cmdProcessor.isEmpty()) {
+			return CommandLineTokenizer.tokenize(cmd);
+		}
+		final List<String> processorTokens = CommandLineTokenizer.tokenize(cmdProcessor);
+		final List<String> result = new ArrayList<>(processorTokens.size());
+		for (final String token : processorTokens) {
+			if (token.contains(CMD_TOKEN)) {
+				result.add(token.replace(CMD_TOKEN, cmd));
+			} else {
+				result.add(token);
 			}
-		};
-		return tread;
+		}
+		return result;
 	}
 
-	private boolean isHungProcess(final String lastHandledLine, final String currentHandledLine, final long now, final long lastTime,
-	        final long maxHungTime) {
-		LOG.debug("lastHandledLine" + lastHandledLine);
-		LOG.debug("currentHandledLine" + currentHandledLine);
-		LOG.debug("now" + now);
-		LOG.debug("lastTime" + lastTime);
-		LOG.debug("maxHungTime" + maxHungTime);
-		return lastHandledLine != null && currentHandledLine != null && (currentHandledLine.equals(lastHandledLine))
-		        && (now - lastTime) > maxHungTime;
+	private Thread treatCmdOutput(final InputStream inputStream, final StringBuffer fullOutput) {
+		final Thread t = new Thread(() -> {
+			try (BufferedReader reader = new BufferedReader(
+					new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+				String line;
+				long lastTime = 0;
+				while ((line = reader.readLine()) != null && !hungThread) {
+					fullOutput.append(line);
+					fullOutput.append('\n');
+					lastOutputLine = line;
+					final String lastHandledLine = progression;
+					final String newProgression = handleProgression(line);
+					if (newProgression != null) {
+						progression = newProgression;
+						LOG.debug("{}", line);
+						final long now = System.currentTimeMillis();
+						if (progression != null && (now - lastTime) > FrameworkConf.TIME_BETWEEN_LOG) {
+							hungThread = isHungProcess(lastHandledLine, progression, now, lastTime, maxHungTime);
+							lastTime = now;
+						}
+					}
+				}
+			} catch (final IOException ioe) {
+				throw new TechnicalException(ioe);
+			}
+		}, "CmdExecutor-Out-" + safeThreadName(cmd));
+		t.setDaemon(true);
+		return t;
+	}
+
+	private boolean isHungProcess(final String lastHandledLine, final String currentHandledLine, final long now,
+			final long lastTime, final long maxHungTime) {
+		if (LOG.isDebugEnabled()) {
+			LOG.debug("lastHandledLine={} currentHandledLine={} now={} lastTime={} maxHungTime={}",
+					lastHandledLine, currentHandledLine, now, lastTime, maxHungTime);
+		}
+		return lastHandledLine != null && currentHandledLine != null
+				&& currentHandledLine.equals(lastHandledLine) && (now - lastTime) > maxHungTime;
+	}
+
+	/**
+	 * Terminate the child process gracefully, escalating to
+	 * {@link Process#destroyForcibly()} after a short grace period.
+	 */
+	private static void terminateProcess(final Process process) {
+		if (process == null || !process.isAlive()) {
+			return;
+		}
+		process.destroy();
+		try {
+			if (!process.waitFor(FORCIBLE_KILL_GRACE_SECONDS, TimeUnit.SECONDS)) {
+				process.destroyForcibly();
+			}
+		} catch (final InterruptedException e) {
+			Thread.currentThread().interrupt();
+			process.destroyForcibly();
+		}
+	}
+
+	private static String safeThreadName(final String cmd) {
+		if (cmd == null) {
+			return "<noop>";
+		}
+		final int end = Math.min(cmd.length(), 40);
+		return cmd.substring(0, end).replaceAll("\\s+", "_");
 	}
 
 	protected String getLastOutputLine() {
@@ -241,5 +281,4 @@ public class CmdExecutor implements ProcessHolder {
 	public String getFullOutput() {
 		return fullOutput;
 	}
-
 }
