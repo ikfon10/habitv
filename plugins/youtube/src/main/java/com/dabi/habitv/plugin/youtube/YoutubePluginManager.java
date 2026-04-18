@@ -17,7 +17,7 @@ import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import org.apache.commons.lang.time.DateUtils;
+import org.apache.commons.lang3.time.DateUtils;
 
 public class YoutubePluginManager extends BasePluginWithProxy implements PluginProviderInterface {
     private static final String PLAYLIST_ID = "playlistId";

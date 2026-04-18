@@ -16,6 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Dependency bumps per Snyk advisory** (PR #21, 5 new issues):
+  - **Jackson** `2.17.2` → **`2.21.2`** — fixes
+    [SNYK-JAVA-COMFASTERXMLJACKSONCORE-15365924](https://security.snyk.io/vuln/SNYK-JAVA-COMFASTERXMLJACKSONCORE-15365924)
+    and
+    [SNYK-JAVA-COMFASTERXMLJACKSONCORE-15907551](https://security.snyk.io/vuln/SNYK-JAVA-COMFASTERXMLJACKSONCORE-15907551)
+    (CVSS 8.7 high, resource-allocation DoS in `jackson-core`).
+  - **Logback** `1.5.15` → **`1.5.25`** — fixes the medium- and
+    low-severity `logback-core` external-initialization issues
+    (CVE-2026-1225).
+  - **`commons-lang` 2.6 → `commons-lang3` 3.17.0** — drops the vulnerable
+    2.x line (CVE-2025-48924, CVSS 8.8 high, uncontrolled recursion).
+    Imports rewritten across 7 plugin modules
+    (`org.apache.commons.lang.* → org.apache.commons.lang3.*`).
 - **Hardcoded YouTube Data API key removed** from
   `plugins/youtube/.../YoutubeConf.java` (it was committed in earlier
   releases and remains in the git history). The key must now be supplied via
