@@ -21,7 +21,7 @@ import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.api.plugin.pub.Subscriber;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 
 public class ExportTaskTest {
 
@@ -94,32 +94,32 @@ public class ExportTaskTest {
 			}
 		};
 
-		final Publisher<RetreiveEvent> publisher = new Publisher<>();
-		final Subscriber<RetreiveEvent> subscriber = new Subscriber<RetreiveEvent>() {
+		final Publisher<RetrieveEvent> publisher = new Publisher<>();
+		final Subscriber<RetrieveEvent> subscriber = new Subscriber<RetrieveEvent>() {
 
 			private int i = 0;
 
 			@Override
-			public void update(final RetreiveEvent event) {
+			public void update(final RetrieveEvent event) {
 				assertNotNull(event.hashCode());
 				assertEquals(event, event);
 				switch (i) {
 				case 0:
-					assertEquals(new RetreiveEvent(episode,
+					assertEquals(new RetrieveEvent(episode,
 							EpisodeStateEnum.TO_EXPORT), event);
 					break;
 				case 1:
 					if (toFail) {
-						assertEquals(new RetreiveEvent(episode,
+						assertEquals(new RetrieveEvent(episode,
 								EpisodeStateEnum.EXPORT_FAILED,
 								exportFailedException, "output"), event);
 					} else {
-						assertEquals(new RetreiveEvent(episode,
+						assertEquals(new RetrieveEvent(episode,
 								EpisodeStateEnum.EXPORT_STARTING), event);
 					}
 					break;
 				case 2:
-					assertEquals(new RetreiveEvent(episode,
+					assertEquals(new RetrieveEvent(episode,
 							EpisodeStateEnum.EXPORT_FAILED), event);
 					break;
 				default:

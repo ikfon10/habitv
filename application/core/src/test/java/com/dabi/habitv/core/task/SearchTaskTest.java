@@ -34,7 +34,7 @@ import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.api.plugin.pub.Subscriber;
 import com.dabi.habitv.core.dao.DownloadedDAO;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.SearchStateEnum;
 
@@ -193,23 +193,23 @@ public class SearchTaskTest {
 		final ExportDTO export2 = new ExportDTO("#EPISODE_NAME#", "episode2", "export2", "export2Out", null, "cmd 2", null);
 		exporterList.add(export2);
 		final ExporterPluginHolder exporter = new ExporterPluginHolder(exporterName2exporter, exporterList);
-		final Publisher<RetreiveEvent> retreivePublisher = new Publisher<>();
+		final Publisher<RetrieveEvent> retrievePublisher = new Publisher<>();
 		final TaskAdder taskAdder = new TaskAdder() {
 
 			private int i = 0;
 
 			@Override
-			public TaskAdResult addRetreiveTask(final RetrieveTask retreiveTask) {
+			public TaskAdResult addRetrieveTask(final RetrieveTask retrieveTask) {
 				switch (i) {
 				case 0:
-					assertEquals(episode1, retreiveTask.getEpisode());
+					assertEquals(episode1, retrieveTask.getEpisode());
 					break;
 				case 1:
-					assertEquals(episode2, retreiveTask.getEpisode());
+					assertEquals(episode2, retrieveTask.getEpisode());
 					done = true;
 					break;
 				default:
-					fail("unexpected task" + retreiveTask);
+					fail("unexpected task" + retrieveTask);
 					break;
 				}
 				i++;
@@ -231,7 +231,7 @@ public class SearchTaskTest {
 		categories.add(category1);
 		categories.add(category2);
 		categories.add(category3);
-		task = new SearchTask(provider, categories, taskAdder, searchPublisher, retreivePublisher, downloader, exporter) {
+		task = new SearchTask(provider, categories, taskAdder, searchPublisher, retrievePublisher, downloader, exporter) {
 
 			@Override
 			protected DownloadedDAO buildDownloadDAO(final CategoryDTO category) {
@@ -276,7 +276,7 @@ public class SearchTaskTest {
 	@Test
 	public final void testSearchCategoryTaskSuccess() {
 		init(false);
-		task.addedTo("retreive", null);
+		task.addedTo("retrieve", null);
 		task.call();
 		assertTrue(done);
 	}
@@ -284,7 +284,7 @@ public class SearchTaskTest {
 	// @Test(expected = TaskFailedException.class)
 	// public final void testSearchCategoryTaskFailed() {
 	// init(true);
-	// task.addedTo("retreive", null);
+	// task.addedTo("retrieve", null);
 	// task.call();
 	// assertTrue(done);
 	// }

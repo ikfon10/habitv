@@ -92,7 +92,7 @@
 		<size>2</size>
 	</taskDefinition>
 	<taskDefinition>
-		<taskName>retreive</taskName>
+		<taskName>retrieve</taskName>
 		<size>50</size>
 	</taskDefinition>
 	<taskDefinition>

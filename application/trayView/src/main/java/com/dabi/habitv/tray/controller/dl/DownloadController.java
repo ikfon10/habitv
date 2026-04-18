@@ -19,7 +19,7 @@ import javafx.scene.control.Tooltip;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
@@ -304,7 +304,7 @@ public class DownloadController extends BaseController implements
 	}
 
 	@Override
-	public void update(final RetreiveEvent event) {
+	public void update(final RetrieveEvent event) {
 		getController().update(event);
 		Platform.runLater(new Runnable() {
 

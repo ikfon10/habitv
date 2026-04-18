@@ -58,8 +58,8 @@ public class HabitTvViewManager extends Observable {
 				coreSubscriber);
 		coreManager.getCategoryManager().getSearchCategoryPublisher()
 				.attach(subscriberAdapter.buildSearchCategorySubscriber());
-		coreManager.getEpisodeManager().getRetreivePublisher()
-				.attach(subscriberAdapter.buildRetreiveSubscriber());
+		coreManager.getEpisodeManager().getRetrievePublisher()
+				.attach(subscriberAdapter.buildRetrieveSubscriber());
 		coreManager.getEpisodeManager().getSearchPublisher()
 				.attach(subscriberAdapter.buildSearchSubscriber());
 		coreManager.getPluginManager().getUpdatePluginPublisher()
@@ -98,7 +98,7 @@ public class HabitTvViewManager extends Observable {
 					} else {
 						try {
 							if (grabConfigDAO.exist()) {
-								coreManager.retreiveEpisode(grabConfigDAO
+								coreManager.retrieveEpisode(grabConfigDAO
 										.load());
 							} else {
 								grabConfigDAO.saveGrabConfig(findCategories());
@@ -136,7 +136,7 @@ public class HabitTvViewManager extends Observable {
 		(new Thread() {
 			@Override
 			public void run() {
-				coreManager.retreiveEpisode(grabConfigDAO.load());
+				coreManager.retrieveEpisode(grabConfigDAO.load());
 			}
 
 		}).start();

@@ -20,7 +20,7 @@ import com.dabi.habitv.core.dao.DownloadedDAO;
 import com.dabi.habitv.core.dao.EpisodeExportState;
 import com.dabi.habitv.core.dao.ExportDAO;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.SearchStateEnum;
 import com.dabi.habitv.core.task.DownloadTask;
@@ -37,7 +37,7 @@ import com.dabi.habitv.core.task.TaskTypeEnum;
 
 public final class EpisodeManager extends AbstractManager implements TaskAdder {
 
-	private final TaskMgr<RetrieveTask, Object> retreiveMgr;
+	private final TaskMgr<RetrieveTask, Object> retrieveMgr;
 
 	private final TaskMgr<DownloadTask, Object> downloadMgr;
 
@@ -49,11 +49,11 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 
 	private final ExporterPluginHolder exporter;
 
-	private final Publisher<RetreiveEvent> retreivePublisher;
+	private final Publisher<RetrieveEvent> retrievePublisher;
 
 	private final Publisher<SearchEvent> searchPublisher;
 
-	private final Set<Integer> runningRetreiveTasks = new HashSet<>();
+	private final Set<Integer> runningRetrieveTasks = new HashSet<>();
 
 	private final Map<EpisodeDTO, Integer> downloadAttempts = new HashMap<>();
 
@@ -67,8 +67,8 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 		super(providerPluginHolder);
 		exportDAO = new ExportDAO(appDir);
 		// task mgrs
-		retreiveMgr = new TaskMgr<RetrieveTask, Object>(TaskTypeEnum.retreive.getPoolSize(taskName2PoolSize),
-				buildRetreiveTaskMgrListener(), taskName2PoolSize);
+		retrieveMgr = new TaskMgr<RetrieveTask, Object>(TaskTypeEnum.retrieve.getPoolSize(taskName2PoolSize),
+				buildRetrieveTaskMgrListener(), taskName2PoolSize);
 		downloadMgr = new TaskMgr<DownloadTask, Object>(TaskTypeEnum.download.getPoolSize(taskName2PoolSize),
 				buildDownloadTaskMgrListener(), taskName2PoolSize);
 		exportMgr = new TaskMgr<ExportTask, Object>(TaskTypeEnum.export.getPoolSize(taskName2PoolSize), buildExportTaskMgrListener(),
@@ -76,14 +76,14 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 		searchMgr = new TaskMgr<SearchTask, Object>(TaskTypeEnum.search.getPoolSize(taskName2PoolSize), buildSearchTaskMgrListener(),
 				taskName2PoolSize);
 		// publisher
-		retreivePublisher = new Publisher<>();
+		retrievePublisher = new Publisher<>();
 		searchPublisher = new Publisher<>();
 		this.downloader = downloader;
 		this.exporter = exporter;
 		this.maxAttempts = maxAttempts;
 	}
 
-	void retreiveEpisode(final Map<String, CategoryDTO> categoriesToGrab) {
+	void retrieveEpisode(final Map<String, CategoryDTO> categoriesToGrab) {
 		Collection<PluginProviderInterface> providerPlugins = getProviderPluginHolder().getPlugins();
 		searchPublisher.addNews(new SearchEvent(SearchStateEnum.STARTING, String.valueOf(providerPlugins.size())));
 		boolean oneTask = false;
@@ -92,7 +92,7 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 			if (categoryPlugin != null) {
 				final Set<CategoryDTO> categories = categoryPlugin.getSubCategories();
 				if (categories != null && !categories.isEmpty()) {
-					searchMgr.addTask(categories, new SearchTask(provider, categories, this, searchPublisher, retreivePublisher,
+					searchMgr.addTask(categories, new SearchTask(provider, categories, this, searchPublisher, retrievePublisher,
 							downloader, exporter));
 					oneTask = true;
 				} else {
@@ -135,7 +135,7 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 		};
 	}
 
-	private TaskMgrListener buildRetreiveTaskMgrListener() {
+	private TaskMgrListener buildRetrieveTaskMgrListener() {
 		return new TaskMgrListener() {
 
 			@Override
@@ -145,7 +145,7 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 
 			@Override
 			public void onAllTreatmentDone() {
-				searchPublisher.addNews(new SearchEvent(SearchStateEnum.ALL_RETREIVE_DONE));
+				searchPublisher.addNews(new SearchEvent(SearchStateEnum.ALL_RETRIEVE_DONE));
 			}
 		};
 	}
@@ -171,40 +171,40 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 		return new TaskAdResult(TaskState.ADDED);
 	}
 
-	private synchronized boolean isRetreiveTaskAdded(final RetrieveTask retreiveTask) {
-		return runningRetreiveTasks.contains(retreiveTask.getEpisode().hashCode());
+	private synchronized boolean isRetrieveTaskAdded(final RetrieveTask retrieveTask) {
+		return runningRetrieveTasks.contains(retrieveTask.getEpisode().hashCode());
 	}
 
 	@Override
-	public TaskAdResult addRetreiveTask(final RetrieveTask retreiveTask) {
+	public TaskAdResult addRetrieveTask(final RetrieveTask retrieveTask) {
 		final TaskState state;
-		if (!isRetreiveTaskAdded(retreiveTask)) {
-			final Integer attemptsM = downloadAttempts.get(retreiveTask.getEpisode());
+		if (!isRetrieveTaskAdded(retrieveTask)) {
+			final Integer attemptsM = downloadAttempts.get(retrieveTask.getEpisode());
 			final Integer attempts = (attemptsM == null) ? 0 : attemptsM;
 
-			retreiveTask.setListener(new TaskListener() {
+			retrieveTask.setListener(new TaskListener() {
 
 				@Override
 				public void onTaskEnded() {
-					runningRetreiveTasks.remove(retreiveTask.getEpisode().hashCode());
-					downloadAttempts.remove(retreiveTask.getEpisode());
+					runningRetrieveTasks.remove(retrieveTask.getEpisode().hashCode());
+					downloadAttempts.remove(retrieveTask.getEpisode());
 				}
 
 				@Override
 				public void onTaskFailed() {
-					runningRetreiveTasks.remove(retreiveTask.getEpisode().hashCode());
+					runningRetrieveTasks.remove(retrieveTask.getEpisode().hashCode());
 					int newAttempts = attempts + 1;
-					downloadAttempts.put(retreiveTask.getEpisode(), newAttempts);
+					downloadAttempts.put(retrieveTask.getEpisode(), newAttempts);
 					if (tooManyAttempts(newAttempts)) {
 						// reinit counter
-						downloadAttempts.remove(retreiveTask.getEpisode());
-						(new DlErrorDAO()).addDownloadErrorFiles(retreiveTask.getEpisode().getFullNameNoNum());
-						retreivePublisher.addNews(new RetreiveEvent(retreiveTask.getEpisode(), EpisodeStateEnum.TO_MANY_FAILED));
+						downloadAttempts.remove(retrieveTask.getEpisode());
+						(new DlErrorDAO()).addDownloadErrorFiles(retrieveTask.getEpisode().getFullNameNoNum());
+						retrievePublisher.addNews(new RetrieveEvent(retrieveTask.getEpisode(), EpisodeStateEnum.TO_MANY_FAILED));
 					}
 				}
 			});
-			runningRetreiveTasks.add(retreiveTask.getEpisode().hashCode());
-			retreiveMgr.addTask(retreiveTask.getEpisode(), retreiveTask);
+			runningRetrieveTasks.add(retrieveTask.getEpisode().hashCode());
+			retrieveMgr.addTask(retrieveTask.getEpisode(), retrieveTask);
 			state = TaskState.ADDED;
 		} else {
 			state = TaskState.ALREADY_ADD;
@@ -236,8 +236,8 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 		return new TaskAdResult(TaskState.ADDED);
 	}
 
-	public Publisher<RetreiveEvent> getRetreivePublisher() {
-		return retreivePublisher;
+	public Publisher<RetrieveEvent> getRetrievePublisher() {
+		return retrievePublisher;
 	}
 
 	public Publisher<SearchEvent> getSearchPublisher() {
@@ -246,7 +246,7 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 
 	void forceEnd() {
 		exportMgr.shutdownNow();
-		retreiveMgr.shutdownNow();
+		retrieveMgr.shutdownNow();
 		searchMgr.shutdownNow();
 	}
 
@@ -264,10 +264,10 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 
 			if (pluginList == null || pluginList.isEmpty() || pluginList.contains(channel)) {
 				final DownloadedDAO dlDAO = new DownloadedDAO(episodeExportState.getEpisode().getCategory(), downloader.getIndexDir());
-				final RetrieveTask retreiveTask = new RetrieveTask(episodeExportState.getEpisode(), retreivePublisher, this, exporter,
+				final RetrieveTask retrieveTask = new RetrieveTask(episodeExportState.getEpisode(), retrievePublisher, this, exporter,
 						getProviderPluginHolder().getPlugin(channel), downloader, dlDAO, false);
-				retreiveTask.setEpisodeExportState(episodeExportState);
-				addRetreiveTask(retreiveTask);
+				retrieveTask.setEpisodeExportState(episodeExportState);
+				addRetrieveTask(retrieveTask);
 			}
 		}
 	}
@@ -288,12 +288,12 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 	public void restart(EpisodeDTO episode, boolean exportOnly) {
 		if (episode != null) {
 			final DownloadedDAO dlDAO = new DownloadedDAO(episode.getCategory(), downloader.getIndexDir());
-			final RetrieveTask retreiveTask = new RetrieveTask(episode, retreivePublisher, this, exporter, getProviderPluginHolder()
+			final RetrieveTask retrieveTask = new RetrieveTask(episode, retrievePublisher, this, exporter, getProviderPluginHolder()
 					.getPlugin(episode.getCategory().getPlugin(), (PluginProviderInterface) null), downloader, dlDAO, true);
 			if (exportOnly) {
-				retreiveTask.setEpisodeExportState(new EpisodeExportState(episode, 0));
+				retrieveTask.setEpisodeExportState(new EpisodeExportState(episode, 0));
 			}
-			addRetreiveTask(retreiveTask);
+			addRetrieveTask(retrieveTask);
 		}
 	}
 
@@ -310,7 +310,7 @@ public final class EpisodeManager extends AbstractManager implements TaskAdder {
 	}
 
 	public void cancelTask(EpisodeDTO episode) {
-		retreiveMgr.cancelTask(episode);
+		retrieveMgr.cancelTask(episode);
 		downloadMgr.cancelTask(episode);
 		exportMgr.cancelTask(episode);
 	}

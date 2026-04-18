@@ -1,7 +1,7 @@
 package com.dabi.habitv.tray.subscriber;
 
 import com.dabi.habitv.api.plugin.pub.Subscriber;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 
@@ -23,10 +23,10 @@ public class SubscriberAdapter extends UpdateSubscriberAdapter {
 
 	}
 
-	class RetreiveSubscriber implements Subscriber<RetreiveEvent> {
+	class RetrieveSubscriber implements Subscriber<RetrieveEvent> {
 
 		@Override
-		public void update(final RetreiveEvent event) {
+		public void update(final RetrieveEvent event) {
 			coreSubscriber.update(event);
 		}
 
@@ -49,8 +49,8 @@ public class SubscriberAdapter extends UpdateSubscriberAdapter {
 		return new SearchCategorySubscriber();
 	}
 
-	public Subscriber<RetreiveEvent> buildRetreiveSubscriber() {
-		return new RetreiveSubscriber();
+	public Subscriber<RetrieveEvent> buildRetrieveSubscriber() {
+		return new RetrieveSubscriber();
 	}
 
 }

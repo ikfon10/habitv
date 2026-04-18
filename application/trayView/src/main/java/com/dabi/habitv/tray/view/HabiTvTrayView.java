@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent.UpdatablePluginStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
@@ -36,7 +36,7 @@ public final class HabiTvTrayView implements CoreSubscriber {
 
 	private final Image animatedImage;
 
-	private boolean retreiveInProgress = false;
+	private boolean retrieveInProgress = false;
 
 	private boolean checkInProgress = false;
 
@@ -118,8 +118,8 @@ public final class HabiTvTrayView implements CoreSubscriber {
 	@Override
 	public void update(final SearchEvent event) {
 		switch (event.getState()) {
-		case ALL_RETREIVE_DONE:
-			retreiveInProgress = false;
+		case ALL_RETRIEVE_DONE:
+			retrieveInProgress = false;
 			changeAnimation();
 			break;
 		case ALL_SEARCH_DONE:
@@ -137,7 +137,7 @@ public final class HabiTvTrayView implements CoreSubscriber {
 		case RESUME_EXPORT:
 			trayIcon.displayMessage(
 					Messages.getString("HabiTvTrayView.15"), Messages.getString("HabiTvTrayView.16"), TrayIcon.MessageType.INFO); //$NON-NLS-1$ //$NON-NLS-2$
-			retreiveInProgress = true;
+			retrieveInProgress = true;
 			changeAnimation();
 			break;
 		case DONE:
@@ -159,7 +159,7 @@ public final class HabiTvTrayView implements CoreSubscriber {
 	}
 
 	private void changeAnimation() {
-		if (retreiveInProgress || checkInProgress || updateInProgress) {
+		if (retrieveInProgress || checkInProgress || updateInProgress) {
 			trayIcon.setImage(animatedImage);
 		} else {
 			trayIcon.setImage(fixImage);
@@ -167,7 +167,7 @@ public final class HabiTvTrayView implements CoreSubscriber {
 	}
 
 	@Override
-	public void update(final RetreiveEvent event) {
+	public void update(final RetrieveEvent event) {
 		switch (event.getState()) {
 		case BUILD_INDEX:
 
@@ -201,7 +201,7 @@ public final class HabiTvTrayView implements CoreSubscriber {
 					TrayIcon.MessageType.INFO);
 			break;
 		case TO_DOWNLOAD:
-			retreiveInProgress = true;
+			retrieveInProgress = true;
 			trayIcon.displayMessage(
 					Messages.getString("HabiTvTrayView.32"), Messages.getString("HabiTvTrayView.33") + event.getEpisode().getCategory() + " " + event.getEpisode().getName(), //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 					TrayIcon.MessageType.INFO);

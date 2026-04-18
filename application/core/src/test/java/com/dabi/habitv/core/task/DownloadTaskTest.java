@@ -31,7 +31,7 @@ import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.api.plugin.pub.Subscriber;
 import com.dabi.habitv.core.dao.DownloadedDAO;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 
 public class DownloadTaskTest {
 
@@ -139,30 +139,30 @@ public class DownloadTaskTest {
 				null, null, null,
 				"#EPISODE_NAME§20#_#CHANNEL_NAME#_#TVSHOW_NAME#_#EXTENSION#",
 				"indexDir", "bin", "plugins");
-		final Publisher<RetreiveEvent> publisher = new Publisher<>();
-		final Subscriber<RetreiveEvent> subscriber = new Subscriber<RetreiveEvent>() {
+		final Publisher<RetrieveEvent> publisher = new Publisher<>();
+		final Subscriber<RetrieveEvent> subscriber = new Subscriber<RetrieveEvent>() {
 
 			private int i = 0;
 
 			@Override
-			public void update(final RetreiveEvent event) {
+			public void update(final RetrieveEvent event) {
 				switch (i) {
 				case 0:
-					assertEquals(new RetreiveEvent(episode,
+					assertEquals(new RetrieveEvent(episode,
 							EpisodeStateEnum.DOWNLOAD_STARTING), event);
 					break;
 				case 1:
 					if (toFail) {
-						assertEquals(new RetreiveEvent(episode,
+						assertEquals(new RetrieveEvent(episode,
 								EpisodeStateEnum.DOWNLOAD_FAILED,
 								downloadFailedException, "download"), event);
 					} else {
-						assertEquals(new RetreiveEvent(episode,
+						assertEquals(new RetrieveEvent(episode,
 								EpisodeStateEnum.DOWNLOADED), event);
 					}
 					break;
 				case 2:
-					assertEquals(new RetreiveEvent(episode,
+					assertEquals(new RetrieveEvent(episode,
 							EpisodeStateEnum.DOWNLOADED), event);
 					break;
 				default:

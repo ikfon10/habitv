@@ -19,7 +19,7 @@ import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.dto.StatusEnum;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
@@ -718,7 +718,7 @@ public class ToDownloadController extends BaseController implements CoreSubscrib
 	}
 
 	@Override
-	public void update(RetreiveEvent event) {
+	public void update(RetrieveEvent event) {
 	}
 
 	private int searchCount;

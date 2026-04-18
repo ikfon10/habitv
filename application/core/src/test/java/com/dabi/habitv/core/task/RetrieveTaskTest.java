@@ -32,13 +32,13 @@ import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.api.plugin.pub.Subscriber;
 import com.dabi.habitv.core.dao.DownloadedDAO;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 
-public class RetreiveTaskTest {
+public class RetrieveTaskTest {
 
 	private RetrieveTask task;
 
-	private boolean retreived;
+	private boolean retrieved;
 
 	@BeforeClass
 	public static void setUpBeforeClass() throws Exception {
@@ -50,7 +50,7 @@ public class RetreiveTaskTest {
 
 	@Before
 	public void setUp() throws Exception {
-		retreived = false;
+		retrieved = false;
 	}
 
 	@After
@@ -102,16 +102,16 @@ public class RetreiveTaskTest {
 				null,
 				"episode1234567890123456789012345678901234567890123456789/episode123456789012345678901234567890123/channel/category/extension",
 				"indexDir", "bin", "plugins");
-		final Publisher<RetreiveEvent> publisher = new Publisher<>();
-		final Subscriber<RetreiveEvent> subscriber = new Subscriber<RetreiveEvent>() {
+		final Publisher<RetrieveEvent> publisher = new Publisher<>();
+		final Subscriber<RetrieveEvent> subscriber = new Subscriber<RetrieveEvent>() {
 
 			private int i = 0;
 
 			@Override
-			public void update(final RetreiveEvent event) {
+			public void update(final RetrieveEvent event) {
 				switch (i) {
 				case 0:
-					assertEquals(new RetreiveEvent(episode,
+					assertEquals(new RetrieveEvent(episode,
 							EpisodeStateEnum.TO_DOWNLOAD), event);
 					break;
 				case 1:
@@ -119,9 +119,9 @@ public class RetreiveTaskTest {
 						assertEquals(episode, event.getEpisode());
 						assertEquals(EpisodeStateEnum.FAILED, event.getState());
 					} else {
-						assertEquals(new RetreiveEvent(episode,
+						assertEquals(new RetrieveEvent(episode,
 								EpisodeStateEnum.READY), event);
-						retreived = true;
+						retrieved = true;
 					}
 					break;
 				default:
@@ -168,7 +168,7 @@ public class RetreiveTaskTest {
 			private int i = 0;
 
 			@Override
-			public TaskAdResult addRetreiveTask(final RetrieveTask retreiveTask) {
+			public TaskAdResult addRetrieveTask(final RetrieveTask retrieveTask) {
 				return new TaskAdResult(TaskState.ADDED);
 			}
 
@@ -208,19 +208,19 @@ public class RetreiveTaskTest {
 	}
 
 	@Test
-	public final void testRetreiveTaskSuccess() {
+	public final void testRetrieveTaskSuccess() {
 		init(false);
 		task.adding();
-		task.addedTo("retreive", null);
+		task.addedTo("retrieve", null);
 		task.call();
-		assertTrue(retreived);
+		assertTrue(retrieved);
 	}
 
 	@Test(expected = TaskFailedException.class)
-	public final void testRetreiveTaskFailed() {
+	public final void testRetrieveTaskFailed() {
 		init(true);
 		task.adding();
-		task.addedTo("retreive", null);
+		task.addedTo("retrieve", null);
 		task.call();
 	}
 

@@ -7,7 +7,7 @@ import com.dabi.habitv.api.plugin.exception.ExportFailedException;
 import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.token.TokenReplacer;
 
 public class ExportTask extends AbstractEpisodeTask {
@@ -16,13 +16,13 @@ public class ExportTask extends AbstractEpisodeTask {
 
 	private final PluginExporterInterface pluginExporter;
 
-	private final Publisher<RetreiveEvent> publisher;
+	private final Publisher<RetrieveEvent> publisher;
 
 	private final int rank;
 
 	public ExportTask(final EpisodeDTO episode, final ExportDTO export,
 			final PluginExporterInterface pluginExporter,
-			final Publisher<RetreiveEvent> publisher, final int rank) {
+			final Publisher<RetrieveEvent> publisher, final int rank) {
 		super(episode);
 		this.export = export;
 		this.pluginExporter = pluginExporter;
@@ -33,7 +33,7 @@ public class ExportTask extends AbstractEpisodeTask {
 	@Override
 	protected void adding() {
 		LOG.info("Episode to export " + getEpisode() + " " + export.getName());
-		publisher.addNews(new RetreiveEvent(getEpisode(),
+		publisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.TO_EXPORT));
 	}
 
@@ -42,7 +42,7 @@ public class ExportTask extends AbstractEpisodeTask {
 		LOG.error(
 				"Episode failed to export " + getEpisode() + " "
 						+ export.getName(), e);
-		publisher.addNews(new RetreiveEvent(getEpisode(),
+		publisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.EXPORT_FAILED, e, export.getOutput()));
 	}
 
@@ -64,7 +64,7 @@ public class ExportTask extends AbstractEpisodeTask {
 				getEpisode());
 		ProcessHolder processHolder = pluginExporter.export(
 				export.getCmdProcessor(), cmd);
-		publisher.addNews(new RetreiveEvent(getEpisode(),
+		publisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.EXPORT_STARTING, export.getOutput(),
 				processHolder));
 		processHolder.start();

@@ -25,7 +25,7 @@ import com.dabi.habitv.api.plugin.pub.UpdatablePluginEvent;
 import com.dabi.habitv.core.config.UserConfig;
 import com.dabi.habitv.core.dao.DownloadedDAO;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchCategoryEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.UpdatePluginEvent;
@@ -64,7 +64,7 @@ public class ViewController implements CoreSubscriber {
 	@Override
 	public void update(final SearchEvent event) {
 		switch (event.getState()) {
-		case ALL_RETREIVE_DONE:
+		case ALL_RETRIEVE_DONE:
 
 			break;
 		case ALL_SEARCH_DONE:
@@ -91,7 +91,7 @@ public class ViewController implements CoreSubscriber {
 	}
 
 	@Override
-	public void update(final RetreiveEvent event) {
+	public void update(final RetrieveEvent event) {
 		switch (event.getState()) {
 		case BUILD_INDEX:
 

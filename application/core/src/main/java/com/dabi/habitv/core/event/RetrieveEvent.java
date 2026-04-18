@@ -4,7 +4,7 @@ import com.dabi.habitv.api.plugin.dto.EpisodeDTO;
 import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.api.plugin.pub.AbstractEvent;
 
-public final class RetreiveEvent extends AbstractEvent {
+public final class RetrieveEvent extends AbstractEvent {
 	private final EpisodeDTO episode;
 
 	private final EpisodeStateEnum state;
@@ -13,13 +13,13 @@ public final class RetreiveEvent extends AbstractEvent {
 
 	private ProcessHolder processHolder;
 
-	public RetreiveEvent(final EpisodeDTO episode, final EpisodeStateEnum state) {
+	public RetrieveEvent(final EpisodeDTO episode, final EpisodeStateEnum state) {
 		super(null);
 		this.episode = episode;
 		this.state = state;
 	}
 
-	public RetreiveEvent(final EpisodeDTO episode,
+	public RetrieveEvent(final EpisodeDTO episode,
 			final EpisodeStateEnum state, final Throwable exception,
 			final String operation) {
 		this(episode, state);
@@ -27,19 +27,19 @@ public final class RetreiveEvent extends AbstractEvent {
 		this.operation = operation;
 	}
 
-	public RetreiveEvent(final EpisodeDTO episode,
+	public RetrieveEvent(final EpisodeDTO episode,
 			final EpisodeStateEnum state, final String operation) {
 		this(episode, state);
 		this.operation = operation;
 	}
 
-	public RetreiveEvent(EpisodeDTO episode, EpisodeStateEnum state,
+	public RetrieveEvent(EpisodeDTO episode, EpisodeStateEnum state,
 			ProcessHolder processHolder) {
 		this(episode, state);
 		this.processHolder = processHolder;
 	}
 
-	public RetreiveEvent(EpisodeDTO episode, EpisodeStateEnum state,
+	public RetrieveEvent(EpisodeDTO episode, EpisodeStateEnum state,
 			String output, ProcessHolder processHolder) {
 		this(episode, state, output);
 		this.processHolder = processHolder;
@@ -76,8 +76,8 @@ public final class RetreiveEvent extends AbstractEvent {
 	@Override
 	public boolean equals(final Object obj) {
 		boolean ret;
-		if (obj instanceof RetreiveEvent) {
-			final RetreiveEvent event = (RetreiveEvent) obj;
+		if (obj instanceof RetrieveEvent) {
+			final RetrieveEvent event = (RetrieveEvent) obj;
 			ret = getEpisode().equals(event.getEpisode());
 			if (getState() != null) {
 				ret = ret && getState().equals(event.getState());

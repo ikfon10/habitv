@@ -132,7 +132,7 @@ public class SearchCategoryTaskTest {
 	public final void testSearchCategoryTaskSuccess() {
 		init(false);
 		task.adding();
-		task.addedTo("retreive", null);
+		task.addedTo("retrieve", null);
 		task.call();
 		assertTrue(done);
 	}
@@ -140,7 +140,7 @@ public class SearchCategoryTaskTest {
 	public final void testSearchCategoryTaskFailed() {
 		init(true);
 		task.adding();
-		task.addedTo("retreive", null);
+		task.addedTo("retrieve", null);
 		SearchCategoryResult result = task.call();
 		assertFalse(result.isSuccess());
 	}

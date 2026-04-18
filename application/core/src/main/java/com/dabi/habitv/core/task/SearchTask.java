@@ -14,7 +14,7 @@ import com.dabi.habitv.api.plugin.holder.ExporterPluginHolder;
 import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.core.dao.DlErrorDAO;
 import com.dabi.habitv.core.dao.DownloadedDAO;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.event.SearchEvent;
 import com.dabi.habitv.core.event.SearchStateEnum;
 import com.dabi.habitv.utils.FilterUtils;
@@ -29,7 +29,7 @@ public class SearchTask extends AbstractTask<Object> {
 
 	private final Publisher<SearchEvent> searchPublisher;
 
-	private final Publisher<RetreiveEvent> retreivePublisher;
+	private final Publisher<RetrieveEvent> retrievePublisher;
 
 	private final DownloaderPluginHolder downloader;
 
@@ -38,13 +38,13 @@ public class SearchTask extends AbstractTask<Object> {
 	private static final Logger LOG = LoggerFactory.getLogger(SearchTask.class);
 
 	public SearchTask(final PluginProviderInterface provider, final Set<CategoryDTO> categoryDTOs, final TaskAdder taskAdder,
-			final Publisher<SearchEvent> searchPublisher, final Publisher<RetreiveEvent> retreivePublisher,
+			final Publisher<SearchEvent> searchPublisher, final Publisher<RetrieveEvent> retrievePublisher,
 			final DownloaderPluginHolder downloader, final ExporterPluginHolder exporter) {
 		this.provider = provider;
 		this.categoryDTOs = categoryDTOs;
 		this.taskAdder = taskAdder;
 		this.searchPublisher = searchPublisher;
-		this.retreivePublisher = retreivePublisher;
+		this.retrievePublisher = retrievePublisher;
 		this.downloader = downloader;
 		this.exporter = exporter;
 	}
@@ -120,7 +120,7 @@ public class SearchTask extends AbstractTask<Object> {
 				if (indexCreated && FilterUtils.filterByIncludeExcludeAndDownloaded(episode, category.getInclude(), category.getExclude())
 						&& !isDownloaded && !isErrorDownloaded) {
 					// producer download the file
-					taskAdder.addRetreiveTask(new RetrieveTask(episode, retreivePublisher, taskAdder, exporter, provider, downloader,
+					taskAdder.addRetrieveTask(new RetrieveTask(episode, retrievePublisher, taskAdder, exporter, provider, downloader,
 							dlDAO, false));
 
 				} else {

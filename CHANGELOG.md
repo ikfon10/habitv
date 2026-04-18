@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (breaking for existing user configs)
+
+- **Phase 2.1 renames**: fixed longstanding misspellings in identifiers and
+  sample configs.
+  - Java: `Retreive*` → `Retrieve*`, `retreive` → `retrieve`,
+    `RETREIVE` → `RETRIEVE`, `RTMDUMP` → `RTMPDUMP`. Affected public names
+    include `RetreiveEvent` (→ `RetrieveEvent`),
+    `SearchStateEnum.ALL_RETREIVE_DONE` (→ `ALL_RETRIEVE_DONE`),
+    `TaskTypeEnum.retreive` (→ `retrieve`),
+    `FrameworkConf.RTMDUMP` (→ `RTMPDUMP`).
+  - Sample XML config files updated:
+    `application/core/configuration.xml` (`<retreive>` → `<retrieve>`) and
+    `application/consoleView/config.xml` (`<taskName>retreive</taskName>` →
+    `<taskName>retrieve</taskName>`).
+  - **Note**: existing user `configuration.xml` files with `<retreive>` will
+    silently ignore that pool-size override once deployed against this build.
+    The full migration path is tracked under plan phase 5.1
+    (`UserConfigMigrator` v4 → v5).
+
 ### Added
 
 - **Quality tooling (plan phase 1.11-1.18)**: plugin configuration in parent

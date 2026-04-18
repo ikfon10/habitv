@@ -44,3 +44,8 @@ plugins/plugin-tester/habiTv.log
 .env.local
 *.secret
 youtube-api-key.txt
+
+# Logback fallback file when LOG_FILE is unset (e.g. during tests)
+LOG_FILE_IS_UNDEFINED
+LOG_FILE_IS_UNDEFINED.*
+

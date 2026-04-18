@@ -47,7 +47,7 @@
     <taskDefinition>
         <category>5</category>
         <export>2</export>
-        <retreive>50</retreive>
+        <retrieve>50</retrieve>
         <search>5</search>
         <download>1</download>
         <curl>2</curl>

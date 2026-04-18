@@ -24,7 +24,7 @@ public interface FrameworkConf {
 
 	String VERSION = "version";
 
-	String RTMDUMP = "rtmpdump";
+	String RTMPDUMP = "rtmpdump";
 
 	String CURL = "curl";
 

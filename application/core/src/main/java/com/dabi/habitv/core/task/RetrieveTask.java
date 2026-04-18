@@ -16,12 +16,12 @@ import com.dabi.habitv.core.config.HabitTvConf;
 import com.dabi.habitv.core.dao.DownloadedDAO;
 import com.dabi.habitv.core.dao.EpisodeExportState;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.token.TokenReplacer;
 
 public class RetrieveTask extends AbstractEpisodeTask {
 
-	private final Publisher<RetreiveEvent> retreivePublisher;
+	private final Publisher<RetrieveEvent> retrievePublisher;
 
 	private final TaskAdder taskAdder;
 
@@ -38,13 +38,13 @@ public class RetrieveTask extends AbstractEpisodeTask {
 	private final boolean manual;
 
 	public RetrieveTask(final EpisodeDTO episode,
-			final Publisher<RetreiveEvent> publisher,
+			final Publisher<RetrieveEvent> publisher,
 			final TaskAdder taskAdder, final ExporterPluginHolder exporter,
 			final PluginProviderInterface provider,
 			final DownloaderPluginHolder downloaders,
 			final DownloadedDAO downloadDAO, boolean manual) {
 		super(episode);
-		this.retreivePublisher = publisher;
+		this.retrievePublisher = publisher;
 		this.taskAdder = taskAdder;
 		this.exporter = exporter;
 		this.provider = provider;
@@ -56,20 +56,20 @@ public class RetrieveTask extends AbstractEpisodeTask {
 
 	@Override
 	protected void adding() {
-		LOG.info("Episode to retreive " + getEpisode());
-		retreivePublisher.addNews(new RetreiveEvent(getEpisode(),
+		LOG.info("Episode to retrieve " + getEpisode());
+		retrievePublisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.TO_DOWNLOAD));
 	}
 
 	@Override
 	protected void failed(final Throwable e) {
-		LOG.error("Episode failed to retreive " + getEpisode(), e);
+		LOG.error("Episode failed to retrieve " + getEpisode(), e);
 	}
 
 	@Override
 	protected void ended() {
 		LOG.error("Episode is ready " + getEpisode());
-		retreivePublisher.addNews(new RetreiveEvent(getEpisode(),
+		retrievePublisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.READY));
 	}
 
@@ -102,7 +102,7 @@ public class RetrieveTask extends AbstractEpisodeTask {
 								HabitTvConf.DEFAULT_EXPORTER);
 
 				final ExportTask exportTask = new ExportTask(getEpisode(),
-						export, pluginexporter, retreivePublisher, i);
+						export, pluginexporter, retrievePublisher, i);
 				taskAdder.addExportTask(exportTask, export.getName());
 				// wait for the current exportTask before running an other
 				exportTask.waitEndOfTreatment();
@@ -135,7 +135,7 @@ public class RetrieveTask extends AbstractEpisodeTask {
 
 	private void download() {
 		final DownloadTask downloadTask = new DownloadTask(getEpisode(),
-				provider, downloaders, retreivePublisher, downloadDAO, manual);
+				provider, downloaders, retrievePublisher, downloadDAO, manual);
 		taskAdder.addDownloadTask(downloadTask, getEpisode().getCategory()
 				.getPlugin());
 		downloadTask.waitEndOfTreatment();
@@ -161,7 +161,7 @@ public class RetrieveTask extends AbstractEpisodeTask {
 
 	@Override
 	protected void canceled() {
-		retreivePublisher.addNews(new RetreiveEvent(getEpisode(),
+		retrievePublisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.STOPPED));
 	}
 }

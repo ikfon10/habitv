@@ -18,7 +18,7 @@ import com.dabi.habitv.api.plugin.holder.ProcessHolder;
 import com.dabi.habitv.api.plugin.pub.Publisher;
 import com.dabi.habitv.core.dao.DownloadedDAO;
 import com.dabi.habitv.core.event.EpisodeStateEnum;
-import com.dabi.habitv.core.event.RetreiveEvent;
+import com.dabi.habitv.core.event.RetrieveEvent;
 import com.dabi.habitv.core.token.TokenReplacer;
 import com.dabi.habitv.framework.plugin.utils.DownloadUtils;
 
@@ -30,7 +30,7 @@ public class DownloadTask extends AbstractEpisodeTask {
 
 	private final DownloaderPluginHolder downloaders;
 
-	private final Publisher<RetreiveEvent> publisher;
+	private final Publisher<RetrieveEvent> publisher;
 
 	private final DownloadedDAO downloadedDAO;
 
@@ -39,7 +39,7 @@ public class DownloadTask extends AbstractEpisodeTask {
 	public DownloadTask(final EpisodeDTO episode,
 			final PluginProviderInterface provider,
 			final DownloaderPluginHolder downloaders,
-			final Publisher<RetreiveEvent> publisher,
+			final Publisher<RetrieveEvent> publisher,
 			final DownloadedDAO downloadedDAO, boolean manual) {
 		super(episode);
 		this.provider = provider;
@@ -58,10 +58,10 @@ public class DownloadTask extends AbstractEpisodeTask {
 	protected void failed(final Throwable e) {
 		LOG.error("Download failed for " + getEpisode(), e);
 		if (e instanceof ExecutorStoppedException) {
-			publisher.addNews(new RetreiveEvent(getEpisode(),
+			publisher.addNews(new RetrieveEvent(getEpisode(),
 					EpisodeStateEnum.STOPPED, e, "download"));
 		} else {
-			publisher.addNews(new RetreiveEvent(getEpisode(),
+			publisher.addNews(new RetrieveEvent(getEpisode(),
 					EpisodeStateEnum.DOWNLOAD_FAILED, e, "download"));
 		}
 	}
@@ -70,7 +70,7 @@ public class DownloadTask extends AbstractEpisodeTask {
 	protected void ended() {
 		LOG.info("Download of " + getEpisode() + " done");
 		downloadedDAO.addDownloadedFiles(manual, getEpisode());
-		publisher.addNews(new RetreiveEvent(getEpisode(),
+		publisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.DOWNLOADED));
 	}
 
@@ -82,7 +82,7 @@ public class DownloadTask extends AbstractEpisodeTask {
 	@Override
 	protected void canceled() {
 		LOG.info("Cancel of " + getEpisode() + " done");
-		publisher.addNews(new RetreiveEvent(getEpisode(),
+		publisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.STOPPED));
 	}
 
@@ -151,7 +151,7 @@ public class DownloadTask extends AbstractEpisodeTask {
 		}
 		ProcessHolder downloadProcessHolder = downloader.download(
 				downloadParam, downloaders);
-		publisher.addNews(new RetreiveEvent(getEpisode(),
+		publisher.addNews(new RetrieveEvent(getEpisode(),
 				EpisodeStateEnum.DOWNLOAD_STARTING, downloadProcessHolder));
 		downloadProcessHolder.start();
 		return downloadProcessHolder;

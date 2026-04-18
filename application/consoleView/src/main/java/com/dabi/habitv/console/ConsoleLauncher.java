@@ -298,7 +298,7 @@ public final class ConsoleLauncher {
 					categoryList);
 		}
 
-		coreManager.retreiveEpisode(plugins2Categories);
+		coreManager.retrieveEpisode(plugins2Categories);
 	}
 
 	private static boolean checkAndDLMode(Set<CategoryDTO> subCategories,
@@ -331,12 +331,12 @@ public final class ConsoleLauncher {
 	private static void daemonMode() throws InterruptedException {
 		info("daemonMode");
 		if (config.getDemonCheckTime() == null) {
-			coreManager.retreiveEpisode(grabConfigDAO.load());
+			coreManager.retrieveEpisode(grabConfigDAO.load());
 		} else {
 			final long demonTime = config.getDemonCheckTime() * 1000L;
 			// demon mode
 			while (true) {
-				coreManager.retreiveEpisode(grabConfigDAO.load());
+				coreManager.retrieveEpisode(grabConfigDAO.load());
 				Thread.sleep(demonTime);
 			}
 		}

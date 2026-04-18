@@ -69,8 +69,8 @@ public final class CoreManager {
 		return episodeManager;
 	}
 
-	public void retreiveEpisode(final Map<String, CategoryDTO> categoriesToGrab) {
-		getEpisodeManager().retreiveEpisode(categoriesToGrab);
+	public void retrieveEpisode(final Map<String, CategoryDTO> categoriesToGrab) {
+		getEpisodeManager().retrieveEpisode(categoriesToGrab);
 	}
 
 	public Map<String, CategoryDTO> findCategory() {
