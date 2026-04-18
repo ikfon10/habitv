@@ -1,0 +1,49 @@
+---
+description: Testing conventions for habiTv (JUnit 5, Mockito, AssertJ)
+globs: "**/src/test/**/*.java"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Frameworks
+
+- **JUnit Jupiter 5** - no `@Test` from JUnit 4, no `@Ignore` (use `@Disabled("reason")`).
+- **Mockito 5+** for dependency mocking.
+- **AssertJ** for assertions - preferred over JUnit's `assertEquals` for readability.
+
+```java
+import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+
+@Test
+void sanitizeFilename_removesAccents_returnsAsciiOnly() {
+    assertThat(FileUtils.sanitizeFilename("Épisode n°1")).isEqualTo("Episode_n_1");
+}
+```
+
+## Test naming
+
+`methodName_condition_expectedResult`. Examples:
+
+- `sanitizeFilename_withAccents_returnsAscii`
+- `retrieveEpisode_whenProviderReturns404_throwsBusinessException`
+
+## Offline vs online tests
+
+- Unit tests **must not** hit the network. Use fixtures in `src/test/resources/fixtures/<provider>/<name>.html` and mock the HTTP client.
+- Integration tests that need network go under `@Tag("integration")` and run only in the `integration` Maven profile.
+
+```java
+@Test
+@Tag("integration")
+void canalPlus_fetchCategories_returnsNonEmptyList() { ... }
+```
+
+## No empty test skeletons
+
+Delete empty `@BeforeAll` / `@AfterAll` and empty test methods. An empty test is worse than no test - it gives a false sense of coverage.
+
+## Coverage
+
+JaCoCo runs in the `verify` phase. Aim for `> 60%` line coverage on `core` and `framework`; providers are harder to cover without fixtures.

@@ -1,0 +1,57 @@
+---
+description: Maven POM conventions for habiTv
+globs: "**/pom.xml"
+alwaysApply: false
+---
+
+# Maven Conventions
+
+## Standard directory layout
+
+All modules use the standard Maven layout. Do not reintroduce `<sourceDirectory>src</sourceDirectory>`.
+
+```
+module/
+  src/main/java/
+  src/main/resources/
+  src/test/java/
+  src/test/resources/
+  pom.xml
+```
+
+## Dependency management
+
+Centralize every version in the parent [pom.xml](pom.xml) `<dependencyManagement>`. Children declare only `<groupId>` / `<artifactId>`.
+
+```xml
+<!-- BAD (in child pom) -->
+<dependency>
+  <groupId>org.jsoup</groupId>
+  <artifactId>jsoup</artifactId>
+  <version>1.17.2</version>
+</dependency>
+
+<!-- GOOD (in child pom) -->
+<dependency>
+  <groupId>org.jsoup</groupId>
+  <artifactId>jsoup</artifactId>
+</dependency>
+```
+
+## Forbidden patterns
+
+- `<scope>system</scope>` and `<systemPath>` - use a proper Maven dependency (e.g. `org.openjfx:javafx-controls`).
+- HTTP `<repository>` URLs - Maven 3.8+ blocks them by default.
+- `<distributionManagement>` over FTP - use GitHub Packages or Sonatype Central over HTTPS.
+- `<scm>` blocks in child modules - keep only one in the parent POM.
+
+## Compilation
+
+```xml
+<properties>
+  <maven.compiler.release>21</maven.compiler.release>
+  <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+</properties>
+```
+
+Use `maven-compiler-plugin` 3.13+, `maven-jar-plugin` 3.4+, `maven-surefire-plugin` 3.2+.

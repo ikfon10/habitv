@@ -1,0 +1,57 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: "Europe/Paris"
+    open-pull-requests-limit: 10
+    target-branch: develop
+    commit-message:
+      prefix: "build(deps)"
+      include: scope
+    labels:
+      - dependencies
+      - maven
+    groups:
+      jackson:
+        patterns:
+          - "com.fasterxml.jackson.*"
+      jsoup:
+        patterns:
+          - "org.jsoup:*"
+      javafx:
+        patterns:
+          - "org.openjfx:*"
+      logging:
+        patterns:
+          - "org.slf4j:*"
+          - "ch.qos.logback:*"
+      commons:
+        patterns:
+          - "org.apache.commons:*"
+          - "commons-*"
+      test-deps:
+        patterns:
+          - "org.junit.*"
+          - "org.mockito:*"
+          - "org.assertj:*"
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "org.jacoco:*"
+          - "org.panteleyev:*"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    target-branch: develop
+    commit-message:
+      prefix: "ci(deps)"
+    labels:
+      - dependencies
+      - ci

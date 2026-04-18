@@ -1,0 +1,14 @@
+# Default owner for everything in the repo
+* @Mika3578
+
+# Build and CI configuration
+/pom.xml                    @Mika3578
+/.github/                   @Mika3578
+/.cursor/                   @Mika3578
+
+# Core framework and API (stability-critical)
+/fwk/                       @Mika3578
+/application/core/          @Mika3578
+
+# Plugins (more permissive in the future if contributors appear)
+/plugins/                   @Mika3578

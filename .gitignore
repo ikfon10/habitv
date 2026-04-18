@@ -1,15 +1,47 @@
-application/core/grabconfig.xml
-application/core/testGrabConfig.xml
-application/core/testOldGrabconfig.xml
-plugins/plugin-tester/habiTv.log
+# Maven build
+target/
+dependency-reduced-pom.xml
+
+# IDE Eclipse
+.project
+.classpath
+.settings/
 .metadata/
-*.project
-*.classpath
-.settings
+bin/
+
+# IDE IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# IDE VSCode / Cursor (keep shared examples only)
+.vscode/
+!.vscode/settings.json.example
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / runtime habiTv
+*.log
+logs/
+application/core/habiTv.log
+application/core/habiTv.lock
 application/core/export.index
 application/core/generated/
 application/core/index/
 application/core/plugins/
-application/core/habiTv.lock
-application/core/habiTv.log
-application/core/bin/
+application/core/grabconfig.xml
+application/core/testGrabConfig.xml
+application/core/testOldGrabconfig.xml
+plugins/plugin-tester/habiTv.log
+
+# Local secrets
+.env
+.env.local
+*.secret
+youtube-api-key.txt

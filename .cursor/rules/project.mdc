@@ -1,0 +1,31 @@
+---
+description: habiTv core project rules - security, commits, dependency management
+alwaysApply: true
+---
+
+# habiTv - Core Rules
+
+## Security
+
+- **Never** use `Runtime.exec(String)`. Always use `ProcessBuilder(List<String>)` so arguments are passed without shell interpretation.
+- **Never** hardcode secrets (API keys, tokens, FTP credentials). Read them from `configuration.xml` or environment variables.
+- **Never** add an HTTP Maven repository. Maven 3.8+ blocks them and the project already lost one supply-chain vector (dabiboo.free.fr).
+- Plugin JARs downloaded by `UpdateManager` must be verified against a SHA-256 checksum before being loaded.
+
+## Git / commits
+
+- Base branch for all PRs: `develop` (never `master`).
+- Conventional Commits for PR titles: `feat(scope): ...`, `fix(scope): ...`, `refactor(scope): ...`, `chore(scope): ...`, `build(scope): ...`, `ci: ...`, `test: ...`.
+- One PR = one logical change. Squash-merge at the end.
+
+## Dependency management
+
+- Every new Maven dependency is declared in the parent `<dependencyManagement>` in [pom.xml](pom.xml). Child modules reference it without a version.
+- No `<scope>system</scope>` dependencies. No `<systemPath>`.
+- `<scm>` lives only in the parent POM - children inherit it.
+
+## Code style
+
+- Code comments in English.
+- UI strings and user-visible messages in French (current user base).
+- Two-space indent for XML/YAML/Markdown, tabs for Java (see `.editorconfig`).

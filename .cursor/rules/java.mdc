@@ -1,0 +1,63 @@
+---
+description: Java 21 coding conventions for habiTv
+globs: "**/*.java"
+alwaysApply: false
+---
+
+# Java 21 Conventions
+
+## Logging
+
+Use SLF4J exclusively. Never `log4j 1.x`, never `System.out`, never `e.printStackTrace()`.
+
+```java
+// BAD
+private static final Logger LOG = org.apache.log4j.Logger.getLogger(Foo.class);
+System.out.println("debug: " + x);
+
+// GOOD
+private static final Logger LOG = org.slf4j.LoggerFactory.getLogger(Foo.class);
+LOG.debug("Processing episode {}", episode.getId());
+```
+
+## Threading
+
+Use `ExecutorService` or `ScheduledExecutorService`. Never raw `new Thread()`. For blocking I/O (downloads, HTTP), prefer virtual threads.
+
+```java
+// BAD
+new Thread() { public void run() { download(url); } }.start();
+
+// GOOD
+ExecutorService executor = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().factory());
+executor.submit(() -> download(url));
+```
+
+## Subprocess execution
+
+**Never** build shell command strings. Always pass a `List<String>`:
+
+```java
+// BAD - command injection risk
+Runtime.getRuntime().exec("yt-dlp " + url + " -o " + output);
+
+// GOOD
+new ProcessBuilder("yt-dlp", url, "-o", output).redirectErrorStream(true).start();
+```
+
+Always add a timeout and a forcible kill:
+
+```java
+if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
+    process.destroy();
+    if (!process.waitFor(5, TimeUnit.SECONDS)) process.destroyForcibly();
+}
+```
+
+## Exceptions
+
+Distinguish user-facing (`HabiTvBusinessException`) from technical (`HabiTvTechnicalException`). Never `catch (Exception e) { LOG.error("", e); }` with an empty message.
+
+## Modern Java features
+
+Prefer records for DTOs, `var` for local variables when the type is obvious, switch expressions, pattern matching, sealed hierarchies. For JSON parsing with Jackson, use typed records with `@JsonProperty` - never `Map<String, Object>` with unchecked casts.

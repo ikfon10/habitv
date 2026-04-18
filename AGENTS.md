@@ -1,0 +1,57 @@
+# habiTv - Agent Guide
+
+habiTv is a Java multi-module Maven project that automatically downloads TV replays (Canal+, France TV, Arte, beIN, TF1, RSS feeds, YouTube, etc.) by delegating to external binaries.
+
+## Architecture
+
+- `fwk/api` - plugin interfaces and DTOs
+- `fwk/framework` - shared utilities (CmdExecutor, RetrieverUtils, updater)
+- `application/core` - orchestration (CoreManager, PluginManager, Search/Download/Export tasks)
+- `application/consoleView` - CLI entry point (daemon mode included)
+- `application/trayView` - JavaFX GUI in the system tray
+- `plugins/<name>` - providers (canalPlus, pluzz, arte, ...), downloaders (curl, aria2, ffmpeg), exporters (email, file, cmd)
+
+Plugin discovery is done via a custom JAR loader. Runtime communication uses a Publisher/Subscriber pattern.
+
+## Build
+
+- **Java 21 LTS** (Zulu tested, any 21+ JDK works), **Maven 3.9+**
+- `mvn -U clean verify` - full build + unit tests
+- Integration tests are tagged `@Tag("integration")` and run only in the `integration` profile (they require network access)
+- `mvn -pl application/habiTv-package package` - build the jpackage bundle (Windows/Linux/macOS)
+
+## Conventions
+
+- Code comments in English
+- UI strings in French (current user base)
+- Conventional Commits for PR titles: `type(scope): subject`
+- Target `develop` for all PRs (never `master` directly)
+- One PR per logical change, squash-merge at the end
+- Never commit secrets, personal `configuration.xml`, or `grabconfig.xml`
+- **Any subprocess call MUST use `ProcessBuilder(List<String>)`** - never `Runtime.exec(String)`
+- **Any new Maven dependency goes in the parent `<dependencyManagement>`** - children reference the version-less coordinates
+- SLF4J for logging (`LoggerFactory.getLogger(X.class)`) - never log4j 1.x, never `System.out`
+- Use `ExecutorService` / `ScheduledExecutorService` - never raw `new Thread()`
+
+## External binaries (runtime dependencies)
+
+habiTv does not download files in pure Java - it orchestrates external tools.
+
+- `yt-dlp` (required) - covers YouTube, Dailymotion, Vimeo, TF1, 6play, Clubic, and most sites
+- `ffmpeg` (required) - export, merge and format conversion
+- `curl` (optional) - simple HTTP downloads
+- `aria2` (optional) - multi-connection downloads and torrent RSS
+
+**Installation**:
+- Linux: `apt install yt-dlp ffmpeg curl aria2`
+- macOS: `brew install yt-dlp ffmpeg curl aria2`
+- Windows: bundled by the jpackage installer, or `winget install yt-dlp ffmpeg`
+
+Obsolete tools (do not reintroduce): `youtube-dl`, `rtmpdump`, `AdobeHDS.php`.
+
+## Security rules
+
+- No HTTP repositories in any `pom.xml` (Maven 3.8+ blocks them)
+- No secrets in source (API keys, tokens, FTP credentials) - use `configuration.xml` or environment variables
+- Downloaded plugin JARs must be verified against a SHA-256 checksum before loading
+- Never pass a user-provided URL or filename as part of a shell command string
