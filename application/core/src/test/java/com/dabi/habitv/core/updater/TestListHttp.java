@@ -4,10 +4,14 @@ import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import com.dabi.habitv.framework.plugin.utils.update.FindArtifactUtils;
 
+// Integration test: hits GitHub releases. Skipped from CI unit tests until
+// it is tagged with JUnit 5 @Tag("integration") in phase 2.5.
+@Ignore("integration: requires network + published GitHub release")
 public class TestListHttp {
 
 	@BeforeClass
