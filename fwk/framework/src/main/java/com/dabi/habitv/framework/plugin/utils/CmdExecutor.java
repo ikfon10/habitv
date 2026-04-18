@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,7 +48,7 @@ public class CmdExecutor implements ProcessHolder {
 
     private final long maxHungTime;
 
-    private boolean hungThread;
+    private volatile boolean hungThread;
 
     private volatile boolean ended = false;
 
@@ -58,6 +59,9 @@ public class CmdExecutor implements ProcessHolder {
     private String progression;
 
     private Thread killThread;
+
+    /** Captures the first I/O exception thrown in a worker thread so start() can rethrow it. */
+    private final AtomicReference<Throwable> workerException = new AtomicReference<>();
 
     public CmdExecutor(final String cmdProcessor, final String cmd, final long maxHungTime) {
         super();
@@ -102,6 +106,11 @@ public class CmdExecutor implements ProcessHolder {
             errorThread.join();
             outputThread.join();
             ended = true;
+            final Throwable workerThrowable = workerException.get();
+            if (workerThrowable != null) {
+                terminateProcess(process);
+                throw new TechnicalException(workerThrowable);
+            }
             if (hungThread) {
                 terminateProcess(process);
                 throw new HungProcessException(cmd, fullOutput.toString(), lastOutputLine, maxHungTime);
@@ -135,6 +144,7 @@ public class CmdExecutor implements ProcessHolder {
         stopped = false;
         lastOutputLine = null;
         progression = null;
+        workerException.set(null);
     }
 
     private Thread buildKillerThread(final StringBuffer fullOutput, final Process process) {
@@ -224,7 +234,7 @@ public class CmdExecutor implements ProcessHolder {
                             }
                         }
                     } catch (final IOException ioe) {
-                        throw new TechnicalException(ioe);
+                        workerException.compareAndSet(null, ioe);
                     }
                 },
                 "CmdExecutor-Out-" + safeThreadName(cmd));

@@ -74,6 +74,18 @@ public abstract class Updater {
             return;
         }
         final File currentFile = new File(folderToUpdate + "/" + fileToUpdate + "." + getLocalExtension());
+        // Prevent path traversal: verify the resolved file stays inside folderToUpdate
+        try {
+            final String canonicalFolder = currentFolder.getCanonicalPath();
+            final String canonicalFile = currentFile.getCanonicalPath();
+            if (!canonicalFile.startsWith(canonicalFolder + File.separator)
+                    && !canonicalFile.equals(canonicalFolder)) {
+                throw new TechnicalException(
+                        new IllegalStateException("Path traversal attempt detected for: " + fileToUpdate));
+            }
+        } catch (final IOException e) {
+            throw new TechnicalException(e);
+        }
         if (currentFile.exists()) {
             final String currentVersion = getCurrentVersion(currentFile); //
             if (currentVersion == null

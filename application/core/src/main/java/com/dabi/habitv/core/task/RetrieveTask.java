@@ -69,7 +69,7 @@ public class RetrieveTask extends AbstractEpisodeTask {
 
     @Override
     protected void ended() {
-        LOG.error("Episode is ready " + getEpisode());
+        LOG.info("Episode is ready " + getEpisode());
         retrievePublisher.addNews(new RetrieveEvent(getEpisode(), EpisodeStateEnum.READY));
     }
 

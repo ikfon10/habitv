@@ -28,7 +28,7 @@ public class HabiTvFxRunner extends Application {
 	}
 	
 	public static void main(String[] args) {
-		LogUtils.updateLog4jConfiguration();
+		LogUtils.configureLogback();
 		launch(args);
 	}	
 

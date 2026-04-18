@@ -15,13 +15,13 @@ public final class LogUtils {
 
     private LogUtils() {}
 
-    public static void updateLog4jConfiguration() {
+    public static void configureLogback() {
         LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
         context.putProperty("LOG_FILE", DirUtils.getLogFileSlash());
         JoranConfigurator configurator = new JoranConfigurator();
         configurator.setContext(context);
         context.reset();
-        try (InputStream in = ClassLoader.getSystemClassLoader().getResourceAsStream("logback.xml")) {
+        try (InputStream in = LogUtils.class.getClassLoader().getResourceAsStream("logback.xml")) {
             if (in == null) {
                 throw new TechnicalException(new IllegalStateException("logback.xml missing from classpath"));
             }

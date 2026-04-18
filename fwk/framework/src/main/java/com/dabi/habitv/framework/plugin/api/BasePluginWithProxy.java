@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class BasePluginWithProxy implements PluginWithProxyInterface {
 
-    private final Logger logguer = LoggerFactory.getLogger(this.getClass().getName());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass().getName());
 
     private Map<ProtocolEnum, ProxyDTO> protocol2proxy;
 
@@ -50,6 +50,6 @@ public abstract class BasePluginWithProxy implements PluginWithProxyInterface {
     }
 
     public Logger getLog() {
-        return logguer;
+        return logger;
     }
 }

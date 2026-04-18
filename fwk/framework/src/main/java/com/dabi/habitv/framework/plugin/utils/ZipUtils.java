@@ -1,5 +1,6 @@
 package com.dabi.habitv.framework.plugin.utils;
 
+import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -21,6 +22,8 @@ public class ZipUtils {
                 folder.mkdir();
             }
 
+            final String canonicalOutputFolder = folder.getCanonicalPath() + File.separator;
+
             // get the zip file content
             ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile));
             // get the zipped file list entry
@@ -31,7 +34,13 @@ public class ZipUtils {
                 String fileName = ze.getName();
                 File newFile = new File(outputFolder + File.separator + fileName);
 
-                // System.out.println("file unzip : "+ newFile.getAbsoluteFile());
+                // Prevent Zip Slip: verify entry resolves inside the output directory
+                if (!newFile.getCanonicalPath().startsWith(canonicalOutputFolder)) {
+                    zis.closeEntry();
+                    zis.close();
+                    throw new TechnicalException(
+                            new IllegalStateException("Zip entry is outside of the target directory: " + fileName));
+                }
 
                 // create all non exists folders
                 // else you will hit FileNotFoundException for compressed folder
@@ -51,10 +60,8 @@ public class ZipUtils {
             zis.closeEntry();
             zis.close();
 
-            System.out.println("Done");
-
         } catch (IOException ex) {
-            ex.printStackTrace();
+            throw new TechnicalException(ex);
         }
     }
 }

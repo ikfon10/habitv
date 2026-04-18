@@ -41,4 +41,14 @@ public class CommandLineTokenizerTest {
     public void multipleWhitespace() {
         assertEquals(List.of("a", "b", "c"), CommandLineTokenizer.tokenize("a  b\tc"));
     }
+
+    @Test
+    public void emptyDoubleQuotedArg() {
+        assertEquals(List.of("cmd", ""), CommandLineTokenizer.tokenize("cmd \"\""));
+    }
+
+    @Test
+    public void emptySingleQuotedArg() {
+        assertEquals(List.of("cmd", ""), CommandLineTokenizer.tokenize("cmd ''"));
+    }
 }

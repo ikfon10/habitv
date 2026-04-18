@@ -29,38 +29,46 @@ public final class CommandLineTokenizer {
         final StringBuilder current = new StringBuilder();
         boolean inDouble = false;
         boolean inSingle = false;
+        boolean tokenStarted = false;
         for (int i = 0; i < cmd.length(); i++) {
             final char c = cmd.charAt(i);
             if (inDouble) {
                 if (c == '\\' && i + 1 < cmd.length()) {
                     current.append(cmd.charAt(++i));
+                    tokenStarted = true;
                 } else if (c == '"') {
                     inDouble = false;
                 } else {
                     current.append(c);
+                    tokenStarted = true;
                 }
             } else if (inSingle) {
                 if (c == '\'') {
                     inSingle = false;
                 } else {
                     current.append(c);
+                    tokenStarted = true;
                 }
             } else {
                 if (c == '"') {
                     inDouble = true;
+                    tokenStarted = true;
                 } else if (c == '\'') {
                     inSingle = true;
+                    tokenStarted = true;
                 } else if (Character.isWhitespace(c)) {
-                    if (current.length() > 0) {
+                    if (tokenStarted) {
                         out.add(current.toString());
                         current.setLength(0);
+                        tokenStarted = false;
                     }
                 } else {
                     current.append(c);
+                    tokenStarted = true;
                 }
             }
         }
-        if (current.length() > 0) {
+        if (tokenStarted) {
             out.add(current.toString());
         }
         return out;
