@@ -26,18 +26,6 @@
 		</dependency>
 	</dependencies>
 	<build>
-		<resources>
-			<resource>
-				<directory>img</directory>
-			</resource>
-			<resource>
-				<directory>src</directory>
-				<includes>
-					<include>**/*properties</include>
-					<include>**/*fxml</include>
-				</includes>
-			</resource>
-		</resources>
 		<plugins>
 			<plugin>
 				<groupId>com.zenjava</groupId>
