@@ -57,3 +57,12 @@ Obsolete tools (do not reintroduce): `youtube-dl`, `rtmpdump`, `AdobeHDS.php`.
 - No secrets in source (API keys, tokens, FTP credentials) - use `configuration.xml` or environment variables
 - Downloaded plugin JARs must be verified against a SHA-256 checksum before loading
 - Never pass a user-provided URL or filename as part of a shell command string
+
+## Required secrets (runtime)
+
+| Variable | Purpose | How to set |
+| --- | --- | --- |
+| `HABITV_YOUTUBE_API_KEY` (env) or `habitv.youtube.apiKey` (system property) | YouTube Data API v3 key used by the `youtube` plugin. Create one at [Google Cloud Console](https://console.cloud.google.com/apis/credentials). | `export HABITV_YOUTUBE_API_KEY=...` before launching, or pass `-Dhabitv.youtube.apiKey=...` on the JVM. |
+
+Without the YouTube key the `youtube` plugin throws a `TechnicalException` at
+first use — by design, no silent fallback.

@@ -1,5 +1,7 @@
 package com.dabi.habitv.plugin.youtube;
 
+import com.dabi.habitv.api.plugin.exception.TechnicalException;
+
 public final class YoutubeConf {
 
     private YoutubeConf() {}
@@ -15,6 +17,30 @@ public final class YoutubeConf {
     public static final long MAX_HUNG_TIME = 300000L;
     public static final String DEFAULT_WINDOWS_EXE = "youtube-dl.exe";
     public static final String DEFAULT_LINUX_BIN_PATH = "youtube-dl";
-    public static final String API_KEY = "AIzaSyCg3WitBUQl5ifC2QygQaZUPOSRMKfSD5E";
     public static final String BASE_URL = "https://www.youtube.com";
+
+    /** System property name (also read from the environment) that holds the YouTube Data API key. */
+    public static final String API_KEY_PROPERTY = "habitv.youtube.apiKey";
+
+    /** Environment variable name that holds the YouTube Data API key. */
+    public static final String API_KEY_ENV = "HABITV_YOUTUBE_API_KEY";
+
+    /**
+     * Resolve the YouTube Data API key from either the {@code habitv.youtube.apiKey} system
+     * property or the {@code HABITV_YOUTUBE_API_KEY} environment variable.
+     *
+     * @throws TechnicalException when no key is configured
+     */
+    public static String requireApiKey() {
+        final String fromSysProp = System.getProperty(API_KEY_PROPERTY);
+        if (fromSysProp != null && !fromSysProp.isBlank()) {
+            return fromSysProp.trim();
+        }
+        final String fromEnv = System.getenv(API_KEY_ENV);
+        if (fromEnv != null && !fromEnv.isBlank()) {
+            return fromEnv.trim();
+        }
+        throw new TechnicalException("YouTube Data API key is not configured. Set -D" + API_KEY_PROPERTY + "=<key> "
+                + "or the environment variable " + API_KEY_ENV + ".");
+    }
 }

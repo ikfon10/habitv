@@ -1,0 +1,36 @@
+# Extend the default gitleaks ruleset.
+# See https://github.com/gitleaks/gitleaks#configuration
+[extend]
+useDefault = true
+
+[allowlist]
+description = """\
+Historical leaks from the original dabiboo/habitv fork (pre-2015) that live
+only in git history. The affected files (tf1/, m6/, m6w9/, the old top-level
+pluzz/ layout, etc.) do not exist on current branches. The YouTube API key
+leaked by Mika3578/habitv has been flagged for rotation and is kept in the
+stopword list so the scanner doesn't repeatedly trip on old commits."""
+
+# Exact secret strings to ignore everywhere.
+stopwords = [
+  # YouTube Data API key leaked in plugins/youtube/.../YoutubeConf.java
+  # (removed in Phase 3.3 / security fix; rotate in Google Cloud Console).
+  "AIzaSyCg3WitBUQl5ifC2QygQaZUPOSRMKfSD5E",
+  # Legacy provider credentials from the original fork history.
+  "9b673b13fa4682ed14c3cfa5af5310274b514c4133e9b3a81e6e3aba00912564",
+  "9b673b13fa4682ed14c3cfa5af5310274b514c4133e9b3a81e6e3aba009l2564",
+  "vw8kuo85j2xMc",
+  "bd938d5ee6d9f42016f9c56577b6fdcf415fe4b184932b785ab32bcadc9bb592",
+  "e6f3c1df3a252d8f21da772cec1b3192/50167cb4",
+  "Voyager/Alhambra",
+]
+
+# Legacy plugin sources that have since been deleted from the project.
+# They only exist in git history and are retained here to silence historical
+# scans without rewriting history.
+paths = [
+  '''^tf1/.*''',
+  '''^m6/.*''',
+  '''^m6w9/.*''',
+  '''^pluzz/src/com/.*''',
+]

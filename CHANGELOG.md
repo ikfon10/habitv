@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Hardcoded YouTube Data API key removed** from
+  `plugins/youtube/.../YoutubeConf.java` (it was committed in earlier
+  releases and remains in the git history). The key must now be supplied via
+  the `habitv.youtube.apiKey` system property or the
+  `HABITV_YOUTUBE_API_KEY` environment variable; `YoutubeConf.requireApiKey()`
+  throws a `TechnicalException` if neither is set. **The previously-committed
+  key has been added to `.gitleaks.toml`'s stopwords so historical commits
+  don't keep tripping the scan — rotate it in Google Cloud Console.**
 - **Phase 2.2 — `CmdExecutor` hardening**: every external command now goes
   through `ProcessBuilder(List<String>)` instead of
   `Runtime.getRuntime().exec(String)`, removing shell-injection risk on the
