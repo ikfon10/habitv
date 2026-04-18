@@ -43,7 +43,6 @@ shipped in-tree**, not a guarantee of availability.
 | French broadcast / sports | `arte`, `beinsport`, `canalPlus`, `pluzz`, `6play`, `wat`, `lequipe`, `clubic`, `footyroom`, `mlssoccer`, `globalnews`, `sfr` |
 | Generic | `RSS`, `youtube` |
 | Download / export | `aria2`, `curl`, `ffmpeg`, `file`, `email`, `cmd` |
-| Legacy / removal candidates | `adobeHDS`, `rtmpDump` |
 
 For subprocess and dependency rules, read [`AGENTS.md`](AGENTS.md).
 

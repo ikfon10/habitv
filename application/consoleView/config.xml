@@ -14,10 +14,6 @@
 		<name>http</name>
 	</downloader>
 	<downloader>
-		<name>rtmpdump</name>
-		<binPath>..\rtmpDumpDownloader\exe\rtmpdump.exe</binPath>
-	</downloader>
-	<downloader>
 		<name>aria2</name>
 		<binPath>..\aria2Downloader\exe\aria2c.exe</binPath>
 	</downloader>

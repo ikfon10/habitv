@@ -12,6 +12,7 @@ import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -116,9 +117,39 @@ public abstract class Updater {
                 onUpdateError(current, artifactNewVersion);
                 throw new TechnicalException(e);
             }
+            try {
+                verifyDownloadedChecksum(newVersion, artifactNewVersion.getSha256());
+            } catch (final TechnicalException e) {
+                deleteQuietly(newVersion.toPath());
+                onUpdateError(current, artifactNewVersion);
+                throw e;
+            }
             updateFile(current, newVersion);
 
             onUpdateDone(current, artifactNewVersion);
+        }
+    }
+
+    private static void deleteQuietly(final Path path) {
+        try {
+            Files.deleteIfExists(path);
+        } catch (final IOException e) {
+            LOG.warn("Could not delete {}", path, e);
+        }
+    }
+
+    /**
+     * When the update manifest supplies {@code expectedHex}, the downloaded file must match before it replaces
+     * the current artifact.
+     */
+    private static void verifyDownloadedChecksum(final File downloaded, final String expectedHex) {
+        if (expectedHex == null || expectedHex.isBlank()) {
+            return;
+        }
+        final String actual = FileChecksumUtils.sha256Hex(downloaded);
+        if (!actual.equalsIgnoreCase(expectedHex.trim())) {
+            throw new TechnicalException(
+                    "SHA-256 mismatch for downloaded update (expected " + expectedHex + ", got " + actual + ")");
         }
     }
 

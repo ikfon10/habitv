@@ -24,8 +24,6 @@ public interface FrameworkConf {
 
     String VERSION = "version";
 
-    String RTMPDUMP = "rtmpdump";
-
     String CURL = "curl";
 
     String MP4 = "mp4";
@@ -43,8 +41,6 @@ public interface FrameworkConf {
     String ERROR_FILE = "dlError.index";
 
     String USER_HOME = System.getProperty("user.home").replace("\\", "/");
-
-    String ADOBEHDS = "adobeHDS";
 
     String YOUTUBE = "youtube";
 }

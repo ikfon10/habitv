@@ -137,6 +137,60 @@ public final class RetrieverUtils {
         return getUrlContent(url, null, proxy);
     }
 
+    /**
+     * GET {@code url} and return the body as text, or {@code null} if the final HTTP status is not 200
+     * (including when the resource is missing). Follows a single redirect like
+     * {@link #getInputStreamFromUrl(String, Integer, Proxy)}.
+     */
+    public static String getUrlContentOrNull(final String url, final Proxy proxy) {
+        return getUrlContentOrNull(url, FrameworkConf.UTF8, proxy);
+    }
+
+    public static String getUrlContentOrNull(final String url, final String encoding, final Proxy proxy) {
+        HttpURLConnection hc = null;
+        try {
+            hc = (HttpURLConnection) openConnection(url, proxy);
+            prepareConnection(FrameworkConf.TIME_OUT_MS, hc);
+            int status = hc.getResponseCode();
+            if (status != HttpURLConnection.HTTP_OK) {
+                if (status == HttpURLConnection.HTTP_MOVED_TEMP
+                        || status == HttpURLConnection.HTTP_MOVED_PERM
+                        || status == HttpURLConnection.HTTP_SEE_OTHER) {
+                    final String newUrl = hc.getHeaderField("Location");
+                    if (newUrl == null || newUrl.isEmpty()) {
+                        hc.disconnect();
+                        return null;
+                    }
+                    hc.disconnect();
+                    hc = null;
+                    hc = (HttpURLConnection) openConnection(newUrl, proxy);
+                    prepareConnection(FrameworkConf.TIME_OUT_MS, hc);
+                    status = hc.getResponseCode();
+                }
+            }
+            if (status != HttpURLConnection.HTTP_OK) {
+                hc.disconnect();
+                return null;
+            }
+            try (InputStream in = hc.getInputStream();
+                    BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(in, encoding == null ? FrameworkConf.UTF8 : encoding))) {
+                final StringBuilder sb = new StringBuilder();
+                String readLine;
+                while ((readLine = reader.readLine()) != null) {
+                    sb.append(readLine).append("\r\n");
+                }
+                return sb.toString();
+            }
+        } catch (final IOException e) {
+            return null;
+        } finally {
+            if (hc != null) {
+                hc.disconnect();
+            }
+        }
+    }
+
     public static String getUrlContent(final String url, final String encoding, final Proxy proxy) {
 
         final InputStream in = getInputStreamFromUrl(url, proxy);

@@ -20,7 +20,7 @@ Plugin discovery is done via a custom JAR loader. Runtime communication uses a P
 - Optional [`justfile`](justfile) recipes (`just verify`, …) wrap the wrapper
 - `mvn -U clean verify` - full build + unit tests
 - Integration tests are tagged `@Tag("integration")` and run only in the `integration` profile (they require network access)
-- `mvn -pl application/habiTv-package package` - build the jpackage bundle (Windows/Linux/macOS)
+- **Native installers (jpackage)**: a dedicated `application/habiTv-package` module is not in the tree yet; use the existing `habiTv-windows` / `habiTv-linux` modules or build fat JARs as documented in each module’s `pom.xml`.
 
 ## Conventions
 
@@ -55,7 +55,7 @@ Obsolete tools (do not reintroduce): `youtube-dl`, `rtmpdump`, `AdobeHDS.php`.
 
 - No HTTP repositories in any `pom.xml` (Maven 3.8+ blocks them)
 - No secrets in source (API keys, tokens, FTP credentials) - use `configuration.xml` or environment variables
-- Downloaded plugin JARs must be verified against a SHA-256 checksum before loading
+- Release `update-manifest.json` entries should include a `sha256` for each plugin JAR so the updater can verify downloads before install
 - Never pass a user-provided URL or filename as part of a shell command string
 
 ## Required secrets (runtime)

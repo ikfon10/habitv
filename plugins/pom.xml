@@ -14,7 +14,6 @@
   <modules>
     <module>plugin-tester</module>
     <module>6play</module>
-    <module>adobeHDS</module>
     <module>aria2</module>
     <module>arte</module>
     <module>beinsport</module>
@@ -31,7 +30,6 @@
     <module>mlssoccer</module>
     <module>pluzz</module>
     <module>RSS</module>
-    <module>rtmpDump</module>
     <module>sfr</module>
     <module>youtube</module>
     <module>wat</module>

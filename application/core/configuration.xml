@@ -9,7 +9,6 @@
         <fileNameCutSize>50</fileNameCutSize>
         <downloaders>
             <http/>
-            <rtmpdump>bin\rtmpdump.exe</rtmpdump>
             <aria2>bin\aria2c.exe</aria2>
             <curl>bin\curl.exe</curl>
             <ffmpeg>bin\ffmpeg.exe</ffmpeg>

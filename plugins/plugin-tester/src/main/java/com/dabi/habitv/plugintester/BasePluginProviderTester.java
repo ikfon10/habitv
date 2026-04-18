@@ -49,10 +49,8 @@ public class BasePluginProviderTester {
         final MockDownloader mockDownloader = new MockDownloader();
 
         downloaderName2downloader.put(mockDownloader.getName(), mockDownloader);
-        downloaderName2downloader.put(FrameworkConf.RTMPDUMP, mockDownloader);
         downloaderName2downloader.put(FrameworkConf.CURL, mockDownloader);
         downloaderName2downloader.put(FrameworkConf.FFMPEG, mockDownloader);
-        downloaderName2downloader.put(FrameworkConf.ADOBEHDS, mockDownloader);
         downloaderName2downloader.put(FrameworkConf.YOUTUBE, mockDownloader);
 
         final Map<String, String> downloaderName2BinPath = new HashMap<>();

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- **Removed legacy downloader plugins** `rtmpDump` and `adobeHDS` from the Maven reactor (including the embedded `AdobeHDS.php`). HDS and RTMP download paths are no longer shipped; use **`yt-dlp`** / **`ffmpeg`** instead.
+- **Plugin auto-update** now prefers **`update-manifest.json`** published next to `plugins.txt` under `{UPDATE_URL}` (for GitHub Releases: `…/releases/latest/download/update-manifest.json`). Each plugin entry must include `version`, `url`, and ideally **`sha256`** (hex); the updater verifies the digest before installing when `sha256` is present. If the manifest is missing, the old Maven-style HTML directory index is still attempted as a fallback (not applicable to raw GitHub “latest/download” URLs).
+
 ### Added
 
 - **Phase 2.4 — typed Jackson parsing (partial)**:

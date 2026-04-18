@@ -47,4 +47,4 @@ habiTv trusts the content of:
 habiTv does NOT trust:
 
 - URLs and filenames returned by third-party sites or RSS feeds - they are passed as separate process arguments, never concatenated into a shell string.
-- Plugin JARs - they are verified against a SHA-256 checksum before being loaded.
+- Plugin JARs downloaded by the built-in updater - when `update-manifest.json` lists a `sha256` for an artifact, the file is checked before it replaces the existing JAR. Locally built or manually copied plugin JARs are not hashed by habiTv.

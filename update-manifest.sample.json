@@ -1,0 +1,14 @@
+{
+  "plugins": {
+    "framework": {
+      "version": "4.1.0",
+      "url": "https://github.com/Mika3578/habitv/releases/download/v4.1.0/framework-4.1.0.jar",
+      "sha256": "REPLACE_WITH_shasum_-a_256_framework.jar"
+    },
+    "canalPlus": {
+      "version": "4.1.0",
+      "url": "https://github.com/Mika3578/habitv/releases/download/v4.1.0/canalPlus-4.1.0.jar",
+      "sha256": "REPLACE_WITH_shasum_-a_256_canalPlus.jar"
+    }
+  }
+}
