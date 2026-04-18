@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Exclude generated JAXB model classes. -->
+    <Match>
+        <Class name="~com\.dabi\.habitv\.(config|configuration|grabconfig)\.entities\..*"/>
+    </Match>
+    <Match>
+        <Source name="~.*[/\\]generated-sources[/\\].*"/>
+    </Match>
+</FindBugsFilter>

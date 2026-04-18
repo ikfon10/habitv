@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Quality tooling (plan phase 1.11-1.18)**: plugin configuration in parent
+  `pom.xml` for **Spotless** (palantir-java-format), **Checkstyle** 10
+  (minimal style; generated JAXB suppressed), **PMD**, **SpotBugs**, and
+  **OWASP Dependency-Check**; JaCoCo runs by default and produces reports.
+- Quality checks are grouped in a `quality` Maven profile
+  (`./mvnw -Pquality verify`). They are reported by the new **`quality.yml`**
+  GitHub Actions workflow (non-blocking via `continue-on-error` until we
+  clean up violations).
+- OWASP dep-check runs weekly via **`dependency-check.yml`** and uploads
+  SARIF to GitHub code scanning.
+- **gitleaks** scans on every push/PR (and weekly) via **`gitleaks.yml`**.
+- **`.pre-commit-config.yaml`** with whitespace / line-ending / YAML / XML
+  / merge-conflict / large-file hooks and gitleaks.
+- `build.yml` now uploads **JaCoCo** coverage artifacts alongside Surefire.
 - **CI**: GitHub Actions workflows — `build.yml` with a **Java 21 / Ubuntu +
   Windows + macOS** matrix (package verify) plus an Ubuntu-only **unit tests**
   job for `fwk/framework` and `application/core`; **`codeql.yml`** for weekly

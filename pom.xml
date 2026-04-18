@@ -29,6 +29,13 @@
 		<maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
 		<maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
 		<maven-shade-plugin.version>3.6.0</maven-shade-plugin.version>
+		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
+		<spotless-maven-plugin.version>2.43.0</spotless-maven-plugin.version>
+		<maven-checkstyle-plugin.version>3.5.0</maven-checkstyle-plugin.version>
+		<checkstyle.version>10.17.0</checkstyle.version>
+		<maven-pmd-plugin.version>3.23.0</maven-pmd-plugin.version>
+		<spotbugs-maven-plugin.version>4.8.6.4</spotbugs-maven-plugin.version>
+		<owasp-dependency-check.version>10.0.4</owasp-dependency-check.version>
 	</properties>
 
 	<scm>
@@ -203,6 +210,102 @@
 						</dependency>
 					</dependencies>
 				</plugin>
+				<plugin>
+					<groupId>org.jacoco</groupId>
+					<artifactId>jacoco-maven-plugin</artifactId>
+					<version>${jacoco-maven-plugin.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>com.diffplug.spotless</groupId>
+					<artifactId>spotless-maven-plugin</artifactId>
+					<version>${spotless-maven-plugin.version}</version>
+					<configuration>
+						<java>
+							<includes>
+								<include>src/main/java/**/*.java</include>
+								<include>src/test/java/**/*.java</include>
+							</includes>
+							<palantirJavaFormat>
+								<version>2.50.0</version>
+							</palantirJavaFormat>
+							<removeUnusedImports/>
+							<trimTrailingWhitespace/>
+							<endWithNewline/>
+						</java>
+						<pom>
+							<includes>
+								<include>pom.xml</include>
+							</includes>
+							<sortPom>
+								<expandEmptyElements>false</expandEmptyElements>
+							</sortPom>
+						</pom>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-checkstyle-plugin</artifactId>
+					<version>${maven-checkstyle-plugin.version}</version>
+					<dependencies>
+						<dependency>
+							<groupId>com.puppycrawl.tools</groupId>
+							<artifactId>checkstyle</artifactId>
+							<version>${checkstyle.version}</version>
+						</dependency>
+					</dependencies>
+					<configuration>
+						<configLocation>config/checkstyle/checkstyle.xml</configLocation>
+						<suppressionsLocation>config/checkstyle/suppressions.xml</suppressionsLocation>
+						<includeTestSourceDirectory>false</includeTestSourceDirectory>
+						<consoleOutput>true</consoleOutput>
+						<failsOnError>false</failsOnError>
+						<linkXRef>false</linkXRef>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-pmd-plugin</artifactId>
+					<version>${maven-pmd-plugin.version}</version>
+					<configuration>
+						<targetJdk>${maven.compiler.release}</targetJdk>
+						<printFailingErrors>true</printFailingErrors>
+						<failOnViolation>false</failOnViolation>
+						<linkXRef>false</linkXRef>
+						<excludes>
+							<exclude>**/com/dabi/habitv/config/entities/**</exclude>
+							<exclude>**/com/dabi/habitv/configuration/entities/**</exclude>
+							<exclude>**/com/dabi/habitv/grabconfig/entities/**</exclude>
+						</excludes>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>com.github.spotbugs</groupId>
+					<artifactId>spotbugs-maven-plugin</artifactId>
+					<version>${spotbugs-maven-plugin.version}</version>
+					<configuration>
+						<effort>Default</effort>
+						<threshold>Medium</threshold>
+						<failOnError>false</failOnError>
+						<xmlOutput>true</xmlOutput>
+						<excludeFilterFile>config/spotbugs/exclude.xml</excludeFilterFile>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.owasp</groupId>
+					<artifactId>dependency-check-maven</artifactId>
+					<version>${owasp-dependency-check.version}</version>
+					<configuration>
+						<failBuildOnCVSS>11</failBuildOnCVSS>
+						<formats>
+							<format>HTML</format>
+							<format>JSON</format>
+							<format>SARIF</format>
+						</formats>
+						<suppressionFiles>
+							<suppressionFile>config/owasp/suppressions.xml</suppressionFile>
+						</suppressionFiles>
+					</configuration>
+				</plugin>
 			</plugins>
 		</pluginManagement>
 		<plugins>
@@ -230,6 +333,115 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 			</plugin>
+			<!-- Code coverage runs by default so reports are always available. -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!--
+		  "quality" profile: runs Spotless, Checkstyle, PMD, and SpotBugs.
+		  Locally: ./mvnw -Pquality verify
+		  These checks are not enforced on the default CI build to keep the
+		  pipeline fast; the dedicated "quality" GitHub Actions workflow runs
+		  them on pushes/PRs and reports failures.
+		-->
+		<profile>
+			<id>quality</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>com.diffplug.spotless</groupId>
+						<artifactId>spotless-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>spotless-check</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>check</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-checkstyle-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>checkstyle-check</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>check</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-pmd-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>pmd-check</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>check</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>com.github.spotbugs</groupId>
+						<artifactId>spotbugs-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>spotbugs-check</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>check</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+
+		<!-- OWASP dependency-check runs as a scheduled GitHub Actions workflow. -->
+		<profile>
+			<id>dependency-check</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.owasp</groupId>
+						<artifactId>dependency-check-maven</artifactId>
+						<executions>
+							<execution>
+								<goals>
+									<goal>aggregate</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>

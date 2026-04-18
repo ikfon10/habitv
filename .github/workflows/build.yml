@@ -99,3 +99,14 @@ jobs:
             **/target/surefire-reports
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Upload JaCoCo coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage
+          path: |
+            **/target/site/jacoco
+            **/target/jacoco.exec
+          if-no-files-found: ignore
+          retention-days: 14

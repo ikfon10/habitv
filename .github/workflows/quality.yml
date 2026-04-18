@@ -1,0 +1,62 @@
+name: quality
+
+on:
+  push:
+    branches:
+      - master
+      - develop
+      - "build/**"
+      - "ci/**"
+      - "feat/**"
+      - "fix/**"
+      - "refactor/**"
+      - "chore/**"
+  pull_request:
+    branches:
+      - master
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Spotless + Checkstyle + PMD + SpotBugs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run quality profile
+        shell: bash
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -ntp -U -DskipTests -Pquality verify
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: |
+            **/target/site
+            **/target/spotbugsXml.xml
+            **/target/checkstyle-result.xml
+            **/target/pmd.xml
+          if-no-files-found: ignore
+          retention-days: 14

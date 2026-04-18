@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+    <!-- Generated JAXB classes. -->
+    <suppress checks=".*" files="[\\/]generated-sources[\\/].*\.java"/>
+    <suppress checks=".*" files="[\\/]com[\\/]dabi[\\/]habitv[\\/](config|configuration|grabconfig)[\\/]entities[\\/].*\.java"/>
+</suppressions>
