@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **CI**: GitHub Actions workflows — `build.yml` with a **Java 21 / Ubuntu +
+  Windows + macOS** matrix (package verify) plus an Ubuntu-only **unit tests**
+  job for `fwk/framework` and `application/core`; **`codeql.yml`** for weekly
+  Java security scans.
+- Root `pom.xml` now declares **`<modules>`** (`fwk`, `application`, `plugins`)
+  and `fwk/pom.xml` aggregates `api` + `framework`, so `./mvnw clean verify`
+  builds the whole reactor.
+- `plugins/pom.xml` includes `plugin-tester` in the reactor (required by other
+  plugin modules as a test dependency).
+
 ### Changed
 
 - **Build**: Java **21** (`maven.compiler.release`), Maven Compiler **3.13**,
