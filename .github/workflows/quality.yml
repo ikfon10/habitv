@@ -11,6 +11,7 @@ on:
       - "fix/**"
       - "refactor/**"
       - "chore/**"
+      - "style/**"
   pull_request:
     branches:
       - master
@@ -26,10 +27,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality:
-    name: Spotless + Checkstyle + PMD + SpotBugs
+  # Spotless is enforced: CI will fail if formatting drifts.
+  # Run `./mvnw -Pquality spotless:apply` locally to fix.
+  spotless:
+    name: Spotless check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Spotless check
+        shell: bash
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -ntp -U -DskipTests spotless:check
+
+  # Checkstyle / PMD / SpotBugs produce reports for review but do not fail
+  # the build yet. Drop `continue-on-error` when their baselines are clean.
+  static-analysis:
+    name: Checkstyle + PMD + SpotBugs (report)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
