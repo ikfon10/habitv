@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -158,6 +160,9 @@ public class TaskMgrTest {
     }
 
     private void buildSimultaneousTaskWithError(final int taskNb, final String cat, final String cat2) {
+        // Ensure both tasks are submitted before task1 fails and calls shutdownNow(), otherwise
+        // the second submit can hit a terminated pool (RejectedExecutionException).
+        final CountDownLatch bothTasksSubmitted = new CountDownLatch(1);
         taskMgr = new TaskMgr<AbstractTask<Object>, Object>(
                 taskNb,
                 new TaskMgrListener() {
@@ -177,6 +182,14 @@ public class TaskMgrTest {
 
             @Override
             protected Object doCall() {
+                try {
+                    if (!bothTasksSubmitted.await(30, TimeUnit.SECONDS)) {
+                        throw new TechnicalException("timeout waiting for second task submission");
+                    }
+                } catch (final InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new TechnicalException(e);
+                }
                 throw new TechnicalException("error");
             }
 
@@ -225,6 +238,7 @@ public class TaskMgrTest {
         } else {
             taskMgr.addTask(task, task, cat2);
         }
+        bothTasksSubmitted.countDown();
         taskMgr.shutdown(1000);
     }
 
