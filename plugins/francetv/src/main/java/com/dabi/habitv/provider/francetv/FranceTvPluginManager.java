@@ -14,6 +14,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,8 +25,6 @@ import java.util.Set;
 public class FranceTvPluginManager extends BasePluginWithProxy implements PluginProviderDownloaderInterface {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
-    private static final String DEFAULT_CHANNEL = "france-2";
-    private static final String DEFAULT_PROGRAM = "journal-20h00";
     private static final int PAGE_SIZE = 100;
     private static final String UUID_REGEX = "^[0-9a-fA-F\\-]{36}$";
 
@@ -36,77 +36,145 @@ public class FranceTvPluginManager extends BasePluginWithProxy implements Plugin
     @Override
     public Set<EpisodeDTO> findEpisode(final CategoryDTO category) {
         final Set<EpisodeDTO> episodeList = new LinkedHashSet<>();
+        // Only leaf emissions (downloadable) load episodes; channel nodes are folders in the UI.
         if (!category.isDownloadable()) {
-            for (final CategoryDTO subCat : category.getSubCategories()) {
-                episodeList.addAll(findEpisode(subCat));
-            }
             return episodeList;
         }
 
         try {
-            final Map<String, Object> firstPage = getContentsPage(category.getId(), 1);
+            final String taxonomyId = category.getId();
+            final Map<String, Object> firstPage = getContentsPage(taxonomyId, 1);
             int lastPage = 1;
             final Map<String, Object> cursor = toMap(firstPage.get("cursor"));
             if (cursor != null && cursor.get("last") instanceof Number) {
-                lastPage = ((Number) cursor.get("last")).intValue();
+                lastPage = Math.max(1, ((Number) cursor.get("last")).intValue());
             }
-
-            final Map<String, Object> targetPage = lastPage > 1 ? getContentsPage(category.getId(), lastPage) : firstPage;
-            final List<Object> results = toList(targetPage.get("result"));
-            if (results != null && !results.isEmpty()) {
-                // Keep the latest replay only: integration tests pick a random episode.
-                final Map<String, Object> latest = toMap(results.get(results.size() - 1));
-                if (latest != null) {
-                    final String siId = extractSiId(latest);
-                    if (siId != null) {
-                        final String title = Objects.toString(latest.get("title"), siId);
-                        episodeList.add(new EpisodeDTO(category, title, siId));
+            for (int page = 1; page <= lastPage; page++) {
+                final Map<String, Object> pagePayload = page == 1 ? firstPage : getContentsPage(taxonomyId, page);
+                final List<Object> results = toList(pagePayload.get("result"));
+                if (results == null) {
+                    continue;
+                }
+                for (final Object itemObj : results) {
+                    final Map<String, Object> item = toMap(itemObj);
+                    if (item == null) {
+                        continue;
                     }
+                    final String siId = extractSiId(item);
+                    if (siId == null || siId.isBlank()) {
+                        continue;
+                    }
+                    final String title = Objects.toString(item.get("title"), siId);
+                    episodeList.add(new EpisodeDTO(category, title, siId));
                 }
             }
         } catch (RuntimeException | IOException e) {
             // Network fluctuations must not break provider discovery entirely.
         }
 
-        if (episodeList.isEmpty()) {
-            // Keep one deterministic id-like fallback so tests can still exercise download path with mock downloader.
-            episodeList.add(new EpisodeDTO(category, DEFAULT_PROGRAM, "00000000-0000-0000-0000-000000000000"));
-        }
         return episodeList;
     }
 
     @Override
     public Set<CategoryDTO> findCategory() {
-        String programSlug = DEFAULT_PROGRAM;
-        String programLabel = "Journal 20h00";
+        final Set<CategoryDTO> root = new LinkedHashSet<>();
+        final Set<String> seenSlugs = new HashSet<>();
         try {
-            final String programsUrl = String.format(FranceTvConf.PROGRAMS_ENDPOINT_TEMPLATE, DEFAULT_CHANNEL);
-            final Map<String, Object> payload = MAPPER.readValue(getUrlContent(programsUrl), Map.class);
-            final List<Object> result = toList(payload.get("result"));
-            if (result != null) {
-                for (final Object programObj : result) {
-                    final Map<String, Object> program = toMap(programObj);
-                    if (program == null) {
-                        continue;
-                    }
-                    final String slug = Objects.toString(program.get("url"), null);
-                    if (DEFAULT_PROGRAM.equals(slug)) {
-                        programSlug = slug;
-                        programLabel = Objects.toString(program.get("label"), programLabel);
-                        break;
-                    }
-                }
-            }
+            addOutletsFromApiListing(root, seenSlugs, FranceTvConf.CHANNELS_ENDPOINT);
         } catch (IOException | RuntimeException e) {
-            // Fallback to deterministic default program when catalog API is temporarily unavailable.
+            // France Télévisions channels unavailable; partners may still load below.
+        }
+        try {
+            addOutletsFromApiListing(root, seenSlugs, FranceTvConf.PARTNERS_ENDPOINT);
+        } catch (IOException | RuntimeException e) {
+            // Partner outlets unavailable.
         }
 
-        final String taxonomyId = DEFAULT_CHANNEL + "_" + programSlug;
-        final CategoryDTO category = new CategoryDTO(FranceTvConf.NAME, programLabel, taxonomyId, FranceTvConf.EXTENSION);
-        category.setDownloadable(true);
-        final Set<CategoryDTO> categories = new LinkedHashSet<>();
-        categories.add(category);
-        return categories;
+        return root;
+    }
+
+    /**
+     * Appends channel or partner “outlets” from a publish API listing ({@code result[]} with {@code url}, {@code label}).
+     * Skips duplicate slugs when the same outlet appears in both lists.
+     */
+    private void addOutletsFromApiListing(
+            final Set<CategoryDTO> root, final Set<String> seenSlugs, final String listingEndpoint)
+            throws IOException {
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> payload = MAPPER.readValue(getUrlContent(listingEndpoint), Map.class);
+        final List<Object> rows = toList(payload.get("result"));
+        if (rows == null) {
+            return;
+        }
+        for (final Object rowObj : rows) {
+            final Map<String, Object> outlet = toMap(rowObj);
+            if (outlet == null) {
+                continue;
+            }
+            final String slug = Objects.toString(outlet.get("url"), "").trim();
+            if (slug.isEmpty() || seenSlugs.contains(slug)) {
+                continue;
+            }
+            final Collection<CategoryDTO> emissions = loadEmissionsForChannel(slug);
+            if (emissions.isEmpty()) {
+                continue;
+            }
+            seenSlugs.add(slug);
+            final String label = Objects.toString(outlet.get("label"), slug);
+            final CategoryDTO channelCat =
+                    new CategoryDTO(FranceTvConf.NAME, label, slug, FranceTvConf.EXTENSION);
+            channelCat.setDownloadable(false);
+            channelCat.addSubCategories(emissions);
+            root.add(channelCat);
+        }
+    }
+
+    /**
+     * Channel (not downloadable) → emissions (downloadable); each emission id is {@code channelSlug_programSlug}
+     * for the taxonomies contents API.
+     */
+    private Collection<CategoryDTO> loadEmissionsForChannel(final String channelSlug) {
+        final Set<CategoryDTO> emissions = new LinkedHashSet<>();
+        try {
+            int page = 1;
+            int lastPage = 1;
+            while (page <= lastPage) {
+                final String programsUrl =
+                        String.format(FranceTvConf.PROGRAMS_ENDPOINT_TEMPLATE, channelSlug, PAGE_SIZE, page);
+                @SuppressWarnings("unchecked")
+                final Map<String, Object> payload =
+                        MAPPER.readValue(getUrlContent(programsUrl), Map.class);
+                if (page == 1) {
+                    final Map<String, Object> cursor = toMap(payload.get("cursor"));
+                    if (cursor != null && cursor.get("last") instanceof Number) {
+                        lastPage = Math.max(1, ((Number) cursor.get("last")).intValue());
+                    }
+                }
+                final List<Object> result = toList(payload.get("result"));
+                if (result != null) {
+                    for (final Object programObj : result) {
+                        final Map<String, Object> program = toMap(programObj);
+                        if (program == null) {
+                            continue;
+                        }
+                        final String slug = Objects.toString(program.get("url"), "").trim();
+                        if (slug.isEmpty()) {
+                            continue;
+                        }
+                        final String programLabel = Objects.toString(program.get("label"), slug);
+                        final String taxonomyId = channelSlug + "_" + slug;
+                        final CategoryDTO emission =
+                                new CategoryDTO(FranceTvConf.NAME, programLabel, taxonomyId, FranceTvConf.EXTENSION);
+                        emission.setDownloadable(true);
+                        emissions.add(emission);
+                    }
+                }
+                page++;
+            }
+        } catch (IOException | RuntimeException e) {
+            // Caller may skip empty channel.
+        }
+        return emissions;
     }
 
     @Override
