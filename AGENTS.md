@@ -9,7 +9,7 @@ habiTv is a Java multi-module Maven project that automatically downloads TV repl
 - `application/core` - orchestration (CoreManager, PluginManager, Search/Download/Export tasks)
 - `application/consoleView` - CLI entry point (daemon mode included)
 - `application/trayView` - JavaFX GUI in the system tray
-- `plugins/<name>` - providers (canalPlus, pluzz, arte, ...), downloaders (curl, aria2, ffmpeg), exporters (email, file, cmd)
+- `plugins/<name>` - providers (canalPlus, francetv, arte, ...), downloaders (curl, aria2, ffmpeg), exporters (email, file, cmd)
 
 Plugin discovery is done via a custom JAR loader. Runtime communication uses a Publisher/Subscriber pattern.
 

@@ -7,9 +7,9 @@
     <version>4.1.0-SNAPSHOT</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
-  <artifactId>pluzz</artifactId>
+  <artifactId>francetv</artifactId>
   <version>4.1.0-SNAPSHOT</version>
-  <name>pluzz</name>
+  <name>francetv</name>
 
   <dependencies>
     <dependency>

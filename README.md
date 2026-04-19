@@ -40,7 +40,7 @@ shipped in-tree**, not a guarantee of availability.
 
 | Area | Modules (examples) |
 | --- | --- |
-| French broadcast / sports | `arte`, `beinsport`, `canalPlus`, `pluzz`, `6play`, `wat`, `lequipe`, `clubic`, `footyroom`, `mlssoccer`, `globalnews`, `sfr` |
+| French broadcast / sports | `arte`, `beinsport`, `canalPlus`, `francetv`, `6play`, `wat`, `lequipe`, `clubic`, `footyroom`, `mlssoccer`, `globalnews`, `sfr` |
 | Generic | `RSS`, `youtube` |
 | Download / export | `aria2`, `curl`, `ffmpeg`, `file`, `email`, `cmd` |
 
