@@ -40,7 +40,8 @@ class FranceTvPluginManagerRouteTest {
 
     @Test
     void useYtDlpForUrl_unrelated_returnsFalse() {
-        assertThat(FranceTvPluginManager.useYtDlpForUrl("https://example.com/video")).isFalse();
+        assertThat(FranceTvPluginManager.useYtDlpForUrl("https://example.com/video"))
+                .isFalse();
     }
 
     @Test
@@ -51,7 +52,8 @@ class FranceTvPluginManagerRouteTest {
 
     @Test
     void canDownload_legacyChannel_returnsSpecific() {
-        assertThat(plugin.canDownload("https://www.france3.fr/emissions/foo")).isEqualTo(PluginDownloaderInterface.DownloadableState.SPECIFIC);
+        assertThat(plugin.canDownload("https://www.france3.fr/emissions/foo"))
+                .isEqualTo(PluginDownloaderInterface.DownloadableState.SPECIFIC);
     }
 
     @Test

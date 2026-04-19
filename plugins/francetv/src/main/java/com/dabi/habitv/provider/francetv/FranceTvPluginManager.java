@@ -98,8 +98,7 @@ public class FranceTvPluginManager extends BasePluginWithProxy implements Plugin
      * Skips duplicate slugs when the same outlet appears in both lists.
      */
     private void addOutletsFromApiListing(
-            final Set<CategoryDTO> root, final Set<String> seenSlugs, final String listingEndpoint)
-            throws IOException {
+            final Set<CategoryDTO> root, final Set<String> seenSlugs, final String listingEndpoint) throws IOException {
         @SuppressWarnings("unchecked")
         final Map<String, Object> payload = MAPPER.readValue(getUrlContent(listingEndpoint), Map.class);
         final List<Object> rows = toList(payload.get("result"));
@@ -121,8 +120,7 @@ public class FranceTvPluginManager extends BasePluginWithProxy implements Plugin
             }
             seenSlugs.add(slug);
             final String label = Objects.toString(outlet.get("label"), slug);
-            final CategoryDTO channelCat =
-                    new CategoryDTO(FranceTvConf.NAME, label, slug, FranceTvConf.EXTENSION);
+            final CategoryDTO channelCat = new CategoryDTO(FranceTvConf.NAME, label, slug, FranceTvConf.EXTENSION);
             channelCat.setDownloadable(false);
             channelCat.addSubCategories(emissions);
             root.add(channelCat);
@@ -142,8 +140,7 @@ public class FranceTvPluginManager extends BasePluginWithProxy implements Plugin
                 final String programsUrl =
                         String.format(FranceTvConf.PROGRAMS_ENDPOINT_TEMPLATE, channelSlug, PAGE_SIZE, page);
                 @SuppressWarnings("unchecked")
-                final Map<String, Object> payload =
-                        MAPPER.readValue(getUrlContent(programsUrl), Map.class);
+                final Map<String, Object> payload = MAPPER.readValue(getUrlContent(programsUrl), Map.class);
                 if (page == 1) {
                     final Map<String, Object> cursor = toMap(payload.get("cursor"));
                     if (cursor != null && cursor.get("last") instanceof Number) {
@@ -157,7 +154,8 @@ public class FranceTvPluginManager extends BasePluginWithProxy implements Plugin
                         if (program == null) {
                             continue;
                         }
-                        final String slug = Objects.toString(program.get("url"), "").trim();
+                        final String slug =
+                                Objects.toString(program.get("url"), "").trim();
                         if (slug.isEmpty()) {
                             continue;
                         }
@@ -235,11 +233,7 @@ public class FranceTvPluginManager extends BasePluginWithProxy implements Plugin
     @SuppressWarnings("unchecked")
     private Map<String, Object> getContentsPage(final String taxonomyId, final int page) throws IOException {
         final String url = String.format(
-                FranceTvConf.CONTENTS_ENDPOINT_TEMPLATE,
-                taxonomyId,
-                PAGE_SIZE,
-                page,
-                FranceTvConf.CONTENTS_FILTER);
+                FranceTvConf.CONTENTS_ENDPOINT_TEMPLATE, taxonomyId, PAGE_SIZE, page, FranceTvConf.CONTENTS_FILTER);
         return MAPPER.readValue(getUrlContent(url), Map.class);
     }
 

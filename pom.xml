@@ -32,15 +32,6 @@
     </snapshotRepository>
   </distributionManagement>
 
-  <repositories>
-    <repository>
-      <id>habitv-mvn-repo</id>
-      <url>https://raw.githubusercontent.com/Mika3578/habitv-mvn-repo/main/</url>
-      <releases><enabled>true</enabled></releases>
-      <snapshots><enabled>true</enabled></snapshots>
-    </repository>
-  </repositories>
-
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
@@ -207,6 +198,19 @@
       </dependency>
     </dependencies>
   </dependencyManagement>
+
+  <repositories>
+    <repository>
+      <releases>
+        <enabled>true</enabled>
+      </releases>
+      <snapshots>
+        <enabled>true</enabled>
+      </snapshots>
+      <id>habitv-mvn-repo</id>
+      <url>https://raw.githubusercontent.com/Mika3578/habitv-mvn-repo/main/</url>
+    </repository>
+  </repositories>
 
   <build>
     <pluginManagement>

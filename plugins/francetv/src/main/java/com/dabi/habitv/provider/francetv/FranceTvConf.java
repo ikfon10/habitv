@@ -16,8 +16,8 @@ public interface FranceTvConf {
     /** Partner outlets (Arte, TV5 Monde, France 24, INA, LCP, Public Sénat, …), same programs URL pattern. */
     String PARTNERS_ENDPOINT = API_FRONT_BASE_URL + "/standard/publish/partners/";
     /** Paginated programs list per channel; use with size/page to fetch the full programme line-up. */
-    String PROGRAMS_ENDPOINT_TEMPLATE =
-            API_FRONT_BASE_URL + "/standard/publish/channels/%s/programs/?size=%d&page=%d";
+    String PROGRAMS_ENDPOINT_TEMPLATE = API_FRONT_BASE_URL + "/standard/publish/channels/%s/programs/?size=%d&page=%d";
+
     String CONTENTS_ENDPOINT_TEMPLATE =
             API_FRONT_BASE_URL + "/standard/publish/taxonomies/%s/contents/?size=%d&page=%d&filter=%s";
     String CONTENTS_FILTER = "with-no-vod,only-visible,only-replay";
