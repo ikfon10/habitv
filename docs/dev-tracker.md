@@ -274,8 +274,10 @@ python scripts/static-repo/validate_repository_layout.py "<repository-root>"
 Publication cutover is complete (`https://mika3578.github.io/habitv-repo/repository/`
 and `plugins.txt` live with no authentication). SNAPSHOT consumption for
 developers is opt-in via `-Dhabitv.update.autoriseSnapshot=true` while
-`configuration.xml` keeps `autoriseSnapshot` false. Remaining follow-up:
-run one dedicated opt-in runtime update smoke test with
+`configuration.xml` keeps `autoriseSnapshot` false. Maven deploy target wiring
+for local `habitv-repo` staging uses the `static-repo-deploy` profile and
+`habitv.deploy.repository.url` (see `docs/static-repository-deploy.md`).
+Remaining follow-up: run one dedicated opt-in runtime update smoke test with
 `-Dhabitv.update.enabled=true` against the published Pages URL.
 
 ---

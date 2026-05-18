@@ -106,7 +106,9 @@ branch `develop` created.
   `https://mika3578.github.io/habitv-repo/repository/`,
   `.../plugins.txt`, and `.../com/dabi/habitv/`.
 
-**Tracker** — `static-repo-publish`.
+**Tracker** — `static-repo-publish`. Local Maven deploy uses profile
+`static-repo-deploy` and `habitv.deploy.repository.url` (see
+`docs/static-repository-deploy.md`).
 
 ---
 

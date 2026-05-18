@@ -195,6 +195,28 @@
 	</build>
 
 	<profiles>
+		<!--
+		  Deploy reactor artifacts to a local habitv-repo checkout (file:// URL).
+		  Inactive unless -Pstatic-repo-deploy is set; normal builds never deploy.
+		-->
+		<profile>
+			<id>static-repo-deploy</id>
+			<properties>
+				<habitv.deploy.repository.url>file:///${user.home}/dev/habitv-repo/repository</habitv.deploy.repository.url>
+			</properties>
+			<distributionManagement>
+				<repository>
+					<id>habitv-static-deploy</id>
+					<name>Habitv static file repository (releases)</name>
+					<url>${habitv.deploy.repository.url}</url>
+				</repository>
+				<snapshotRepository>
+					<id>habitv-static-deploy</id>
+					<name>Habitv static file repository (snapshots)</name>
+					<url>${habitv.deploy.repository.url}</url>
+				</snapshotRepository>
+			</distributionManagement>
+		</profile>
 		<profile>
 			<id>static-repo-publish</id>
 			<distributionManagement>

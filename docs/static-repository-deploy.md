@@ -7,12 +7,72 @@ publicly via GitHub Pages.
 | Role | Location |
 |------|----------|
 | Application sources | `habitv/` (this repository) |
-| Local Maven staging (build only) | `${habitv.static.repo.path}` (see below) |
+| Local Maven staging (build only) | `${habitv.deploy.repository.url}` or `${habitv.static.repo.path}` (see below) |
 | Public runtime download URL | `https://mika3578.github.io/habitv-repo/repository/` |
 
-**Strict separation:** Maven uses `file:///${habitv.static.repo.path}` only at
-build/deploy time. Habitv at runtime never reads that path; it downloads from the
-HTTPS URL in `FrameworkConf.UPDATE_URL`.
+**Strict separation:** Maven uses a `file://` URL only at build/deploy time.
+Habitv at runtime never reads that path; it downloads from the HTTPS URL in
+`FrameworkConf.UPDATE_URL` after GitHub Pages publishes the `habitv-repo`
+checkout.
+
+## Why plain `mvn deploy` fails
+
+The root POM has no default `<distributionManagement>` and does not reference
+legacy `dabiboo.free.fr` hosts. Without a deployment target, Maven stops
+immediately with:
+
+```text
+Deployment failed: repository element was not specified in the POM inside
+distributionManagement element or in -DaltDeploymentRepository=id::url parameter
+```
+
+Deployment is opt-in: activate the `static-repo-deploy` profile and pass the
+file repository URL (or rely on the profile default under `${user.home}/dev/...`).
+
+## Maven deploy to a local `habitv-repo` checkout (`static-repo-deploy`)
+
+Profile `static-repo-deploy` adds profile-scoped `<distributionManagement>` for
+both releases and snapshots (same file tree; SNAPSHOT versions stay enabled).
+
+Property `habitv.deploy.repository.url` must be a full `file://` URL. On
+Windows, prefer forward slashes in the path segment.
+
+Windows PowerShell:
+
+```powershell
+mvn -B -ntp -DskipTests deploy -Pstatic-repo-deploy `
+  "-Dhabitv.deploy.repository.url=file:///C:/Users/Mika/dev/habitv-repo/repository"
+```
+
+Linux/macOS:
+
+```bash
+mvn -B -ntp -DskipTests deploy -Pstatic-repo-deploy \
+  "-Dhabitv.deploy.repository.url=file://$HOME/dev/habitv-repo/repository"
+```
+
+After deploy, artifacts appear under
+`<habitv-repo>/repository/com/dabi/habitv/`. Commit and push the `habitv-repo`
+repository to publish; runtime update URLs consume the tree via HTTPS at
+`https://mika3578.github.io/habitv-repo/repository/` once Pages has deployed.
+
+Profile default (when the property is omitted):
+
+```text
+file:///${user.home}/dev/habitv-repo/repository
+```
+
+Override when your checkout lives elsewhere (no machine-specific paths in the
+POM).
+
+### SNAPSHOT artifact accumulation
+
+Maven 3 deploys timestamped SNAPSHOT JARs by default (for example
+`arte-4.1.0-20260518.163022-1.jar`). Those files accumulate under
+`habitv-repo/repository/`. Prune old timestamped builds on the **habitv-repo**
+side with a dedicated script or manual cleanup — not inside Habitv application
+runtime. A future helper may live at `scripts/prune-maven-snapshots.ps1` in the
+`habitv-repo` repository.
 
 ## One-command workflow (preferred)
 
