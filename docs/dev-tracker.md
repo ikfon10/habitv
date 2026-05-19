@@ -586,7 +586,11 @@ git diff --check                           # clean on committed files
 local `URLClassLoader` helper instead of the unavailable
 `Utils4J.addToClasspath` API. Incompatible `utils4j` Java 17 bytecode
 and broader transitive dependency vulnerability cleanup remain out of
-scope for a dedicated security PR.
+scope for a dedicated security PR. Follow-up on
+`fix/grabconfig-schema-validation`: `GrabConfigDAOTest` now validates a
+namespace-qualified `grabConfig` root
+(`http://www.dabi.com/habitv/grabconfig/entities`) against
+`grab-config.xsd`, fixing the core Surefire JAXB/schema blocker.
 
 ---
 

@@ -4,9 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -24,6 +26,7 @@ import org.junit.Test;
 
 import com.dabi.habitv.api.plugin.dto.CategoryDTO;
 import com.dabi.habitv.api.plugin.dto.StatusEnum;
+import com.dabi.habitv.api.plugin.exception.TechnicalException;
 import com.dabi.habitv.core.dao.GrabConfigDAO.LoadModeEnum;
 
 public class GrabConfigDAOTest {
@@ -76,6 +79,35 @@ public class GrabConfigDAOTest {
 	}
 
 	@Test
+	public final void testLoadNamespaceQualifiedGrabConfigFixture() throws IOException {
+		final String fixture = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+				+ "<grabConfig xmlns=\"http://www.dabi.com/habitv/grabconfig/entities\">\n"
+				+ "  <plugins>\n"
+				+ "    <plugin>\n"
+				+ "      <name>channel1</name>\n"
+				+ "      <categories>\n"
+				+ "        <category>\n"
+				+ "          <id>cat1I</id>\n"
+				+ "          <name>cat1</name>\n"
+				+ "          <download>true</download>\n"
+				+ "          <downloadable>true</downloadable>\n"
+				+ "        </category>\n"
+				+ "      </categories>\n"
+				+ "      <status>EXIST</status>\n"
+				+ "    </plugin>\n"
+				+ "  </plugins>\n"
+				+ "</grabConfig>\n";
+		Files.write(new File(XML_FILE).toPath(),
+				fixture.getBytes(StandardCharsets.UTF_8));
+		final Map<String, CategoryDTO> channel2CategoriesTotest = dao
+				.load(LoadModeEnum.ALL);
+		assertNotNull(channel2CategoriesTotest);
+		assertTrue(channel2CategoriesTotest.containsKey("channel1"));
+		assertEquals("cat1I", channel2CategoriesTotest.get("channel1")
+				.getSubCategories().iterator().next().getId());
+	}
+
+	@Test
 	public final void testUpdateGrabConfig() {
 		Map<String, CategoryDTO> channel2Categories = buildChannelMap(true,
 				false);
@@ -91,6 +123,24 @@ public class GrabConfigDAOTest {
 		assertEquals(category.getExclude().iterator().next(), "exc1");
 		assertEquals(category.getInclude().iterator().next(), "inc1");
 		assertTrue(category.getSubCategories().iterator().next().getName().equals("sub"));
+	}
+
+	@Test
+	public final void testLoadInvalidGrabConfigFailsWithContext() throws IOException {
+		final String invalidFixture = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+				+ "<grabConfig>\n"
+				+ "  <plugins/>\n"
+				+ "</grabConfig>\n";
+		Files.write(new File(XML_FILE).toPath(),
+				invalidFixture.getBytes(StandardCharsets.UTF_8));
+		try {
+			dao.load(LoadModeEnum.ALL);
+			fail("Expected TechnicalException");
+		} catch (final TechnicalException e) {
+			assertNotNull(e.getCause());
+			assertTrue(String.valueOf(e.getMessage())
+					.contains("UnmarshalException"));
+		}
 	}
 
 	private Map<String, CategoryDTO> buildChannelMap(final boolean inc,

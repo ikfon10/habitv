@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tns:grabConfig xmlns:tns="http://www.dabi.com/habitv/grabconfig/entities" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.dabi.com/habitv/grabconfig/entities grab-config.xsd ">
+<grabConfig xmlns="http://www.dabi.com/habitv/grabconfig/entities" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.dabi.com/habitv/grabconfig/entities grab-config.xsd ">
   <plugins>
     <plugin>
       <name>name</name>
@@ -31,4 +31,4 @@
     </category>
     <status>status</status>
   </channel>
-</tns:grabConfig>
+</grabConfig>
